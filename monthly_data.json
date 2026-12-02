@@ -1362,7 +1362,7 @@
         "total_comments": 1,
         "total_saves": 5,
         "total_shares": 6,
-        "avg_er": 5.30,
+        "avg_er": 5.3,
         "followers": 2112
       },
       "combined": {
@@ -1371,7 +1371,7 @@
         "total_shares": 73,
         "total_reactions": 411,
         "li_avg_er": 12.61,
-        "ig_avg_er": 5.30
+        "ig_avg_er": 5.3
       },
       "competitors": {
         "NEDonBoard": {
@@ -1434,6 +1434,43 @@
           "eng": 1066,
           "posts": 5
         }
+      }
+    },
+    {
+      "label": "November 2026",
+      "year_month": "2026-11",
+      "url": "2026-11.html",
+      "linkedin": {
+        "organic_impressions": 48220,
+        "total_impressions": 48220,
+        "new_followers": 1252,
+        "posts": 16,
+        "avg_er": 10.26,
+        "total_clicks": 1644,
+        "total_likes": 662,
+        "total_comments": 65,
+        "total_shares": 71,
+        "total_reactions": 662
+      },
+      "instagram": {
+        "posts": 1,
+        "total_views": null,
+        "total_reach": null,
+        "total_likes": 0,
+        "total_comments": 4,
+        "total_saves": null,
+        "total_shares": null,
+        "avg_er": null,
+        "followers": 2112,
+        "note": "1 post; like count hidden"
+      },
+      "combined": {
+        "li_organic_impressions": 48220,
+        "total_impressions": 48220,
+        "total_shares": 71,
+        "total_reactions": 662,
+        "li_avg_er": 10.26,
+        "ig_avg_er": null
       }
     }
   ]

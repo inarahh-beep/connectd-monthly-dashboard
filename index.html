@@ -3,29 +3,383 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Connectd — Social Media Dashboard</title>
+<title>Connectd — November 2026 Social Media Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <style>
-  *{margin:0;padding:0;box-sizing:border-box;}
-  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#0f0f12;color:#fff;display:flex;align-items:center;justify-content:center;height:100vh;}
-  .wrap{text-align:center;opacity:0;animation:fade .4s .1s forwards;}
-  @keyframes fade{to{opacity:1}}
-  .logo{font-size:32px;margin-bottom:12px;}
-  p{font-size:13px;color:rgba(255,255,255,.5);}
+:root{--bg:#f7f6f5;--red:#f60039;--dark:#5d0027;--green:#51e668;--text:#202020;--muted:#777;--border:#ebe8e6;--font:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;--radius:18px;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;}
+.page-content{max-width:1200px;margin:0 auto;padding:32px 16px;}
+.page-header{text-align:center;margin-bottom:40px;}
+.page-header h1{font-size:28px;font-weight:800;color:var(--dark);margin-bottom:6px;}
+.page-header .sub{font-size:14px;color:#888;margin-bottom:4px;}
+.badge{display:inline-block;background:var(--dark);color:#fff;font-size:11px;font-weight:700;padding:4px 14px;border-radius:999px;letter-spacing:.5px;margin-top:8px;}
+.section{margin-bottom:48px;}
+.section-label{font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--red);margin-bottom:6px;}
+.section-title{font-size:20px;font-weight:800;color:var(--dark);margin-bottom:20px;}
+.findings-card{background:var(--dark);border-radius:var(--radius);padding:32px 36px;}
+.findings-card h2{font-size:14px;font-weight:700;color:#fff;margin-bottom:20px;opacity:.7;text-transform:uppercase;letter-spacing:1px;}
+.finding{display:flex;gap:14px;align-items:flex-start;margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid rgba(255,255,255,.1);}
+.finding:last-child{margin-bottom:0;padding-bottom:0;border-bottom:none;}
+.finding-bar{width:4px;min-width:4px;background:var(--red);border-radius:2px;min-height:40px;}
+.finding-text{font-size:15px;font-weight:500;color:#fff;line-height:1.55;}
+.finding-text em{color:var(--green);font-style:normal;font-weight:700;}
+.finding-text .warn{color:#ffd166;font-style:normal;font-weight:700;}
+.stats-band{background:var(--dark);border-radius:var(--radius);padding:20px;display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
+.stat-card{background:rgba(255,255,255,.07);border-radius:14px;padding:22px;border-left:4px solid var(--red);}
+.stat-card .label{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:rgba(255,255,255,.55);margin-bottom:8px;}
+.stat-card .value{font-size:28px;font-weight:800;color:#fff;line-height:1.1;margin-bottom:4px;}
+.stat-card .sub-val{font-size:12px;color:rgba(255,255,255,.5);}
+.chart-card{background:#fff;border-radius:var(--radius);padding:28px;box-shadow:0 2px 12px rgba(0,0,0,.06);margin-bottom:16px;}
+.chart-card h3{font-size:15px;font-weight:700;color:var(--dark);margin-bottom:6px;}
+.chart-card .cap{font-size:12px;color:var(--muted);margin-bottom:18px;}
+.chart-box{position:relative;height:300px;}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.analytics-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;}
+.analytics-card{background:#fff;border-radius:var(--radius);padding:20px;border-top:4px solid var(--red);box-shadow:0 2px 8px rgba(0,0,0,.05);}
+.analytics-card .a-label{font-size:11px;font-weight:700;color:#999;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;}
+.analytics-card .a-value{font-size:22px;font-weight:800;color:var(--dark);}
+.analytics-card .a-sub{font-size:11px;color:#aaa;margin-top:3px;line-height:1.4;}
+.comp-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;}
+.comp-card{background:#fff;border-radius:14px;padding:16px 18px;border:1.5px solid var(--border);position:relative;overflow:hidden;}
+.comp-card .bar{position:absolute;top:0;left:0;width:3px;height:100%;}
+.bar.up{background:#22c55e}.bar.down{background:#ef4444}.bar.neu{background:#9ca3af}
+.comp-card .lbl{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin-bottom:8px;}
+.comp-card .cur{font-size:21px;font-weight:900;color:var(--dark);}
+.comp-card .prev{font-size:11px;color:var(--muted);margin:3px 0 7px;}
+.cbadge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:800;}
+.cbadge.up{background:#dcfce7;color:#166534}.cbadge.down{background:#fee2e2;color:#991b1b}.cbadge.neu{background:#f3f4f6;color:#6b7280}
+.toggle{display:flex;background:rgba(93,0,39,.08);border-radius:10px;padding:4px;gap:3px;width:fit-content;margin-bottom:16px;}
+.toggle button{padding:7px 20px;border-radius:7px;border:none;font-size:12px;font-weight:700;cursor:pointer;background:transparent;color:var(--muted);font-family:var(--font);}
+.toggle button.active{background:var(--dark);color:#fff;}
+.table-wrap{overflow-x:auto;}
+.data-table{width:100%;border-collapse:collapse;font-size:12px;min-width:860px;}
+.data-table th{text-align:left;padding:10px 12px;background:var(--dark);color:#fff;font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.5px;cursor:pointer;white-space:nowrap;}
+.data-table td{padding:10px 12px;border-top:1px solid #f0f0f0;vertical-align:top;}
+.data-table tr.top-post td{background:#f0fff4;}
+.data-table tr.top-post td:first-child{border-left:4px solid var(--green);}
+.data-table a{color:var(--dark);text-decoration:none;font-weight:500;}
+.data-table a:hover{color:var(--red);text-decoration:underline;}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:10px;font-weight:700;background:#f3eef0;color:var(--dark);}
+.mentions-section{background:var(--dark);border-radius:var(--radius);padding:32px;}
+.mentions-section .section-title{color:#fff;}
+.mentions-section .section-label{color:rgba(255,255,255,.5);}
+.mention-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:24px;}
+.mention-stat{background:rgba(255,255,255,.08);border-radius:14px;padding:16px;text-align:center;}
+.mention-stat .ms-val{font-size:24px;font-weight:800;color:#fff;}
+.mention-stat .ms-label{font-size:11px;color:rgba(255,255,255,.5);margin-top:4px;}
+.mention-card{background:rgba(255,255,255,.06);border-radius:14px;padding:16px 20px;margin-bottom:12px;border-left:3px solid rgba(255,255,255,.15);}
+.mention-card.above-avg{border-left-color:var(--green);}
+.mention-card .m-author{font-size:13px;font-weight:700;color:#fff;margin-bottom:4px;}
+.mention-card .m-date{font-size:11px;color:rgba(255,255,255,.45);margin-bottom:8px;}
+.mention-card .m-text{font-size:12px;color:rgba(255,255,255,.75);line-height:1.6;margin-bottom:10px;}
+.mention-card .m-metrics{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:rgba(255,255,255,.6);}
+.mention-card .m-metrics strong{color:var(--green);}
+.mention-card a{color:var(--green);font-size:12px;text-decoration:none;}
+.empty-note{background:rgba(255,209,102,.12);border:1px solid rgba(255,209,102,.4);color:#ffd166;border-radius:14px;padding:16px 20px;font-size:13px;line-height:1.6;margin-bottom:20px;}
+.sub-h{font-size:12px;font-weight:700;color:rgba(255,255,255,.6);text-transform:uppercase;letter-spacing:1px;margin:20px 0 12px;}
+.demo-list{list-style:none;font-size:13px;}
+.demo-list li{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #f2f0ef;}
+.demo-list li span:last-child{font-weight:700;color:var(--dark);}
+footer{text-align:center;padding:32px 0;font-size:12px;color:#aaa;border-top:1px solid #e8e8e8;margin-top:48px;}
+@media(max-width:860px){.stats-band{grid-template-columns:1fr 1fr;}.two-col{grid-template-columns:1fr;}}
+@media(max-width:520px){.stats-band{grid-template-columns:1fr;}.mention-stats{grid-template-columns:1fr;}.findings-card{padding:24px 20px;}.chart-card{padding:20px;}}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="logo">📊</div>
-  <p>Loading latest dashboard…</p>
+
+<!-- PASSWORD GATE (same as other monthly pages) -->
+<div id="passwordGate" style="position:fixed;inset:0;background:var(--dark);z-index:9999;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:20px;">
+  <div style="text-align:center;margin-bottom:8px;">
+    <span style="font-size:32px;">📊</span>
+    <div style="font-size:20px;font-weight:800;color:#fff;margin-top:8px;">Connectd Dashboard</div>
+    <div style="font-size:13px;color:rgba(255,255,255,.45);margin-top:4px;">Enter password to continue</div>
+  </div>
+  <div style="display:flex;gap:10px;align-items:center;">
+    <input id="pwInput" type="password" placeholder="Password" onkeydown="if(event.key==='Enter')checkPw()" style="padding:12px 16px;border-radius:10px;border:2px solid rgba(255,255,255,.15);background:rgba(255,255,255,.08);color:#fff;font-size:15px;outline:none;width:220px;" autofocus/>
+    <button onclick="checkPw()" style="padding:12px 20px;background:var(--red);color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;">Go</button>
+  </div>
+  <div id="pwError" style="color:#ffd166;font-size:13px;display:none;">Incorrect password — try again.</div>
 </div>
 <script>
-fetch('months.json')
-  .then(r=>r.json())
-  .then(months=>{
-    const latest = months[0] && months[0].url;
-    if(latest) window.location.replace(latest);
-  })
-  .catch(()=>{ window.location.replace('2026-06.html'); });
+(function(){try{if(sessionStorage.getItem('cdAuth')==='ok'){document.getElementById('passwordGate').style.display='none';}}catch(e){}})();
+function checkPw(){const val=document.getElementById('pwInput').value;if(val==='connectdsocials'){try{sessionStorage.setItem('cdAuth','ok');}catch(e){}document.getElementById('passwordGate').style.display='none';}else{document.getElementById('pwError').style.display='block';document.getElementById('pwInput').value='';document.getElementById('pwInput').focus();}}
+</script>
+
+<!-- MONTH NAV -->
+<div id="monthNav" style="background:var(--dark);padding:10px 20px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,.3);flex-wrap:wrap;gap:8px;">
+  <div style="display:flex;align-items:center;gap:8px;">
+    <span style="color:rgba(255,255,255,.7);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1px;">📊 Connectd Dashboard</span>
+    <a href="trends.html" style="color:rgba(255,255,255,.85);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;text-decoration:none;background:rgba(255,255,255,.1);padding:5px 13px;border-radius:7px;border:1px solid rgba(255,255,255,.15);">📈 Trends</a>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px;">
+    <label for="monthSelect" style="color:rgba(255,255,255,.5);font-size:12px;">Month:</label>
+    <select id="monthSelect" onchange="if(this.value)window.location.href=this.value;" style="background:#fff;color:var(--dark);border:none;border-radius:8px;padding:6px 12px;font-size:13px;font-weight:700;cursor:pointer;outline:none;">
+      <option value="">November 2026</option>
+    </select>
+  </div>
+</div>
+<script>
+fetch('months.json').then(r=>r.json()).then(months=>{
+  const sel=document.getElementById('monthSelect');sel.innerHTML='';
+  const page=window.location.pathname.split('/').pop()||'index.html';
+  months.forEach(m=>{const o=document.createElement('option');o.value=m.url;o.textContent=m.label;if(m.url===page||((page==='index.html'||page==='')&&m.url==='2026-11.html'))o.selected=true;sel.appendChild(o);});
+}).catch(()=>{});
+</script>
+
+<div class="page-content">
+<header class="page-header">
+  <div style="display:inline-block;background:var(--dark);color:#fff;border-radius:14px;padding:12px 20px;margin-bottom:20px;">
+    <span style="font-size:24px;margin-right:8px;">📊</span><span style="font-size:16px;font-weight:800;vertical-align:middle;">Connectd</span>
+  </div>
+  <h1>Social Media Analytics Dashboard</h1>
+  <p class="sub">November 2026 · LinkedIn Company Page &amp; Instagram @connectduk</p>
+  <p class="sub">LinkedIn followers: 50,000+ (milestone announced 18 Nov) · Instagram followers: 2,112</p>
+  <span class="badge">Data: LinkedIn Page Admin Export + Apify scrape · Built with Claude</span>
+</header>
+
+<!-- 0 HEADLINE FINDINGS -->
+<div class="section">
+  <div class="section-label">Section 0</div>
+  <div class="section-title">Headline Findings — November 2026</div>
+  <div class="findings-card">
+    <h2>🔍 What happened this month</h2>
+    <div class="finding"><div class="finding-bar"></div><div class="finding-text">Reach recovered: <em>48,220 organic impressions</em>, up 13% on August (42,631) from 16 posts vs 17. Still 25% below November 2025 (64,302), when 24 posts went out.</div></div>
+    <div class="finding"><div class="finding-bar"></div><div class="finding-text">Follower growth was the strongest of the year: <em>1,252 new followers</em> (+50% on August's 835, +22% on Nov 2025), and the page <em>passed 50,000 followers</em> on 18 Nov. The biggest days (19–20 Nov) came right after the award news and the 50k milestone post.</div></div>
+    <div class="finding"><div class="finding-bar"></div><div class="finding-text">Awards &amp; milestones drove the reactions. Roei's Scaleup Entrepreneur of the Year post was the month's biggest company post (<em>4,663 impressions, 248 reactions</em>), and his own personal post about it pulled <em>627 reactions and 184 comments</em>, more than all 16 company posts' comments combined.</div></div>
+    <div class="finding"><div class="finding-bar"></div><div class="finding-text">Documents still win on intent: <em>12.7% avg CTR</em> vs 4.8% for images, but they reach half as many people (971 vs 1,975 avg impressions). Image posts bring the reach; documents bring the clicks.</div></div>
+    <div class="finding"><div class="finding-bar"></div><div class="finding-text"><span class="warn">⚠️ Clicks fell to 1,644 (August: 4,174) and avg engagement rate dipped to 10.26% (August 12.61%).</span> Fewer document posts (5 vs 7) and more celebration posts, which get reactions but few clicks.</div></div>
+    <div class="finding"><div class="finding-bar"></div><div class="finding-text"><span class="warn">⚠️ Instagram is effectively dormant: 1 post in November</span> (6 Nov podcast clip) and nothing since 11 Sep before that. LinkedIn mentions came back as 0, which is most likely a scraper gap, not a true zero.</div></div>
+  </div>
+</div>
+
+<!-- 1 SUMMARY STATS -->
+<div class="section">
+  <div class="section-label">Section 1</div>
+  <div class="section-title">Summary Stats</div>
+  <div class="stats-band">
+    <div class="stat-card"><div class="label">Total posts analysed</div><div class="value">17</div><div class="sub-val">16 LinkedIn page · 1 Instagram</div></div>
+    <div class="stat-card"><div class="label">Avg engagement rate</div><div class="value">10.26%</div><div class="sub-val">LinkedIn page posts (admin export)</div></div>
+    <div class="stat-card"><div class="label">Most active platform</div><div class="value">LinkedIn</div><div class="sub-val">16 posts vs 1 on Instagram</div></div>
+    <div class="stat-card"><div class="label">Top content theme</div><div class="value" style="font-size:22px;">Awards &amp; Milestones</div><div class="sub-val">128 avg engagements / post</div></div>
+  </div>
+  <div class="analytics-grid" style="margin-top:16px;">
+    <div class="analytics-card"><div class="a-label">Organic impressions</div><div class="a-value">48,220</div><div class="a-sub">All page content, daily metrics</div></div>
+    <div class="analytics-card"><div class="a-label">Post impressions</div><div class="a-value">24,889</div><div class="a-sub">16 posts created in November</div></div>
+    <div class="analytics-card"><div class="a-label">Clicks</div><div class="a-value">1,644</div><div class="a-sub">Avg CTR 7.75%</div></div>
+    <div class="analytics-card"><div class="a-label">New followers</div><div class="a-value">1,252</div><div class="a-sub">Followers export, 1–30 Nov</div></div>
+    <div class="analytics-card"><div class="a-label">Page views</div><div class="a-value">23,906</div><div class="a-sub">10,307 unique visitors (summed daily)</div></div>
+  </div>
+</div>
+
+<!-- MoM / YoY -->
+<div class="section">
+  <div class="section-label">Section 2</div>
+  <div class="section-title">Month-over-Month &amp; Year-over-Year</div>
+  <div class="toggle"><button id="bMom" class="active" onclick="setComp('mom')">vs August 2026</button><button id="bYoy" onclick="setComp('yoy')">vs November 2025</button></div>
+  <p style="font-size:12px;color:var(--muted);margin-bottom:14px;">August is the most recent month with a published dashboard (September and October weren't built).</p>
+  <div class="comp-cards" id="compCards"></div>
+</div>
+
+<!-- 3 ENGAGEMENT BY PLATFORM -->
+<div class="section">
+  <div class="section-label">Section 3</div>
+  <div class="section-title">Engagement by Platform</div>
+  <div class="two-col">
+    <div class="chart-card">
+      <h3>Avg engagement per post — LinkedIn vs Instagram</h3>
+      <p class="cap">LinkedIn: reactions, comments and reposts from the Apify scrape (16 page posts). Instagram: 1 post; its like count is hidden, so likes show as 0.</p>
+      <div class="chart-box"><canvas id="cPlatform"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3>LinkedIn — performance by format</h3>
+      <p class="cap">Avg CTR and engagement rate (admin export). Post count in brackets.</p>
+      <div class="chart-box"><canvas id="cFormat"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<!-- 4 POSTING FREQUENCY -->
+<div class="section">
+  <div class="section-label">Section 4</div>
+  <div class="section-title">Posting Frequency Over Time</div>
+  <div class="chart-card">
+    <h3>Posts per day — November 2026</h3>
+    <p class="cap">LinkedIn company page posts vs Instagram posts, every day of the month.</p>
+    <div class="chart-box" style="height:260px;"><canvas id="cFreq"></canvas></div>
+  </div>
+  <div class="two-col">
+    <div class="chart-card">
+      <h3>LinkedIn impressions by day</h3>
+      <p class="cap">Total impressions across all page content (Metrics sheet).</p>
+      <div class="chart-box" style="height:240px;"><canvas id="cImpr"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3>New LinkedIn followers by day</h3>
+      <p class="cap">1,252 total. Peak days (19–20 Nov) follow the award news and 50k milestone.</p>
+      <div class="chart-box" style="height:240px;"><canvas id="cFol"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<!-- 5 THEMES -->
+<div class="section">
+  <div class="section-label">Section 5</div>
+  <div class="section-title">Top Content Themes</div>
+  <div class="chart-card">
+    <h3>Avg engagements per post by theme</h3>
+    <p class="cap">Reactions + comments + reposts, LinkedIn page and Instagram combined. Post count in brackets.</p>
+    <div class="chart-box" style="height:280px;"><canvas id="cTheme"></canvas></div>
+  </div>
+</div>
+
+<!-- 6 ALL POSTS -->
+<div class="section">
+  <div class="section-label">Section 6</div>
+  <div class="section-title">All LinkedIn Page Posts</div>
+  <div class="chart-card">
+    <p class="cap">Click a column to sort. Green rows = top 3 by engagement rate. Team: Inarah Nor Hashimi: 9 · Oliver Tarpey: 7.</p>
+    <div class="table-wrap"><table class="data-table" id="postTable"><thead><tr>
+      <th data-k="date">Date</th><th data-k="title">Post</th><th data-k="fmt">Format</th><th data-k="theme">Theme</th><th data-k="by">Posted by</th>
+      <th data-k="impr">Impr.</th><th data-k="clicks">Clicks</th><th data-k="ctr">CTR</th><th data-k="er">ER</th><th data-k="react">React.</th><th data-k="com">Com.</th><th data-k="rep">Reposts</th>
+    </tr></thead><tbody></tbody></table></div>
+    <p class="cap" style="margin-top:14px;">CEO personal posts reshared by the page (no admin metrics): <span id="ceoList"></span></p>
+  </div>
+</div>
+
+<!-- 7 MENTIONS -->
+<div class="section">
+  <div class="mentions-section">
+    <div class="section-label">Section 7</div>
+    <div class="section-title">LinkedIn Mentions</div>
+    <div class="mention-stats">
+      <div class="mention-stat"><div class="ms-val" id="mTotal">0</div><div class="ms-label">Mentions captured</div></div>
+      <div class="mention-stat"><div class="ms-val" id="mEng">0</div><div class="ms-label">Total engagements</div></div>
+      <div class="mention-stat"><div class="ms-val" id="mTop">—</div><div class="ms-label">Top author</div></div>
+    </div>
+    <div class="empty-note" id="mEmpty">No November mentions were captured. The search scraper returned one post (dated 1 Dec, excluded), and two retries returned nothing, so this is most likely a coverage gap rather than a true zero. Worth a manual check on LinkedIn.</div>
+    <div class="sub-h">Mentions timeline</div>
+    <div style="position:relative;height:160px;"><canvas id="cMent"></canvas></div>
+    <div class="sub-h">Member posts reshared by the Connectd page (scrape)</div>
+    <div id="mCards"></div>
+  </div>
+</div>
+
+<!-- 8 INSTAGRAM + AUDIENCE -->
+<div class="section">
+  <div class="section-label">Section 8</div>
+  <div class="section-title">Instagram &amp; Audience</div>
+  <div class="two-col">
+    <div class="chart-card">
+      <h3>Instagram — the only November post</h3>
+      <p class="cap">06 Nov 2026 · Video · 4 comments · likes hidden</p>
+      <p style="font-size:13px;line-height:1.6;margin-bottom:12px;">Everyone on social media seems to know how to become a millionaire.</p>
+      <a href="https://www.instagram.com/p/DfZLtSpRKQp/" target="_blank" rel="noopener" style="color:var(--red);font-size:13px;font-weight:600;text-decoration:none;">View on Instagram →</a>
+    </div>
+    <div class="chart-card">
+      <h3>Top follower job functions</h3>
+      <p class="cap">Total followers by function (followers export).</p>
+      <ul class="demo-list" id="demoFunc"></ul>
+    </div>
+  </div>
+  <div class="two-col">
+    <div class="chart-card"><h3>Top follower seniorities</h3><ul class="demo-list" id="demoSen"></ul></div>
+    <div class="chart-card"><h3>Top follower industries</h3><ul class="demo-list" id="demoInd"></ul></div>
+  </div>
+</div>
+
+<footer>Connectd · November 2026 · LinkedIn Page Admin export (1–30 Nov) + Apify scrapes (Instagram 1 Dec, LinkedIn page posts 2 Dec) · Reaction counts reflect scrape date, not month end.</footer>
+</div>
+
+<script>
+const D={"li_avg": [41.4, 4.1, 4.4], "ig_avg": [0, 4.0, 0], "day_labels": ["1 Nov", "2 Nov", "3 Nov", "4 Nov", "5 Nov", "6 Nov", "7 Nov", "8 Nov", "9 Nov", "10 Nov", "11 Nov", "12 Nov", "13 Nov", "14 Nov", "15 Nov", "16 Nov", "17 Nov", "18 Nov", "19 Nov", "20 Nov", "21 Nov", "22 Nov", "23 Nov", "24 Nov", "25 Nov", "26 Nov", "27 Nov", "28 Nov", "29 Nov", "30 Nov"], "li_day": [0, 0, 0, 1, 1, 2, 0, 0, 0, 1, 0, 2, 1, 0, 0, 0, 2, 1, 1, 0, 0, 0, 0, 1, 2, 1, 0, 0, 0, 0], "ig_day": [0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "impr_day": [486, 1470, 2167, 2165, 2504, 1973, 487, 499, 1437, 3047, 2016, 2006, 1904, 434, 279, 1375, 4760, 3113, 2006, 1397, 377, 382, 1372, 2148, 3022, 1808, 1186, 454, 527, 1419], "fol_day": [10, 45, 38, 43, 26, 38, 10, 8, 27, 62, 32, 81, 24, 16, 13, 33, 52, 35, 121, 142, 79, 60, 94, 34, 25, 35, 25, 3, 9, 32], "themes": [["Awards & Milestones", 128.2, 4], ["Community & Events", 46.3, 3], ["Startup Proposition", 28.0, 2], ["Member Stories", 14.7, 6], ["CEO Thought Leadership", 4.0, 1], ["Hiring", 2.0, 1]], "formats": [{"f": "Document", "n": 5, "impr": 971, "ctr": 12.72, "er": 14.26}, {"f": "Image", "n": 9, "impr": 1975, "ctr": 4.84, "er": 8.24}, {"f": "Video", "n": 1, "impr": 1792, "ctr": 5.97, "er": 7.48}, {"f": "Text", "n": 1, "impr": 471, "ctr": 10.83, "er": 11.25}], "posts": [{"date": "04 Nov", "fmt": "Document", "by": "Inarah Nor Hashimi", "theme": "Member Stories", "impr": 840, "clicks": 66, "ctr": 7.86, "er": 9.29, "react": 10, "com": 0, "rep": 2, "url": "https://www.linkedin.com/feed/update/urn:li:activity:7523791259702943746", "title": "Sammy Benson knew how to scale a business. What he didn’t have yet was a track record in advisory."}, {"date": "05 Nov", "fmt": "Image", "by": "Inarah Nor Hashimi", "theme": "Awards & Milestones", "impr": 1658, "clicks": 313, "ctr": 18.88, "er": 22.92, "react": 51, "com": 11, "rep": 5, "url": "https://www.linkedin.com/feed/update/urn:li:activity:7524123486559256576", "title": "What a night at the first-ever Slicer Awards 🏆"}, {"date": "06 Nov", "fmt": "Document", "by": "Inarah Nor Hashimi", "theme": "Member Stories", "impr": 1253, "clicks": 223, "ctr": 17.8, "er": 18.83, "react": 10, "com": 0, "rep": 3, "url": "https://www.linkedin.com/feed/update/urn:li:activity:7524516182033362944", "title": "No board experience, limited visibility and few connections hold many leaders back from building a portfolio…"}, {"date": "06 Nov", "fmt": "Text", "by": "Inarah Nor Hashimi", "theme": "Hiring", "impr": 471, "clicks": 51, "ctr": 10.83, "er": 11.25, "react": 2, "com": 0, "rep": 0, "url": "https://www.linkedin.com/feed/update/urn:li:activity:7524425091762270208", "title": "You heard that right, we’re hiring! 🙌"}, {"date": "10 Nov", "fmt": "Image", "by": "Oliver Tarpey", "theme": "Awards & Milestones", "impr": 2684, "clicks": 96, "ctr": 3.58, "er": 7.23, "react": 82, "com": 12, "rep": 4, "url": "https://www.linkedin.com/feed/update/urn:li:activity:7525935404596805632", "title": "Proud to congratulate our CEO and founder, Roei Samuel, on being named on this year’s HURUN UK Business…"}, {"date": "12 Nov", "fmt": "Document", "by": "Inarah Nor Hashimi", "theme": "Member Stories", "impr": 775, "clicks": 128, "ctr": 16.52, "er": 18.45, "react": 10, "com": 0, "rep": 5, "url": "https://www.linkedin.com/feed/update/urn:li:activity:7526690480126857217", "title": "The career you’ve forged doesn’t have to be the only one you’re building."}, {"date": "12 Nov", "fmt": "Image", "by": "Inarah Nor Hashimi", "theme": "Startup Proposition", "impr": 951, "clicks": 12, "ctr": 1.26, "er": 4.31, "react": 26, "com": 0, "rep": 3, "url": "https://www.linkedin.com/feed/update/urn:li:activity:7526614808964792320", "title": "Every founder has a project they keep putting off because it feels too big to tackle alone."}, {"date": "13 Nov", "fmt": "Image", "by": "Inarah Nor Hashimi", "theme": "Community & Events", "impr": 1674, "clicks": 72, "ctr": 4.3, "er": 6.99, "react": 33, "com": 3, "rep": 9, "url": "https://www.linkedin.com/feed/update/urn:li:activity:7526977211942330369", "title": "The experience you’ve spent years building could take you into your first board role."}, {"date": "17 Nov", "fmt": "Image", "by": "Oliver Tarpey", "theme": "Community & Events", "impr": 1366, "clicks": 40, "ctr": 2.93, "er": 5.56, "react": 25, "com": 1, "rep": 10, "url": "https://www.linkedin.com/feed/update/urn:li:activity:7528502514262945793", "title": "We’re bringing the Connectd community together for Christmas drinks, to celebrate everything we’ve achieved…"}, {"date": "17 Nov", "fmt": "Image", "by": "Inarah Nor Hashimi", "theme": "Awards & Milestones", "impr": 4663, "clicks": 151, "ctr": 3.24, "er": 9.46, "react": 248, "com": 31, "rep": 11, "url": "https://www.linkedin.com/feed/update/urn:li:activity:7528424991105642498", "title": "Big news 🤩"}, {"date": "18 Nov", "fmt": "Image", "by": "Oliver Tarpey", "theme": "Awards & Milestones", "impr": 1902, "clicks": 37, "ctr": 1.95, "er": 4.99, "react": 46, "com": 4, "rep": 8, "url": "https://www.linkedin.com/feed/update/urn:li:activity:7528794082396012544", "title": "We’ve just passed 50,000 followers on LinkedIn 🎉"}, {"date": "19 Nov", "fmt": "Document", "by": "Oliver Tarpey", "theme": "Member Stories", "impr": 1298, "clicks": 178, "ctr": 13.71, "er": 14.41, "react": 8, "com": 0, "rep": 1, "url": "https://www.linkedin.com/feed/update/urn:li:activity:7529227184016654337", "title": "Every advisory and fractional career starts somewhere, and the experience you already have is a strong…"}, {"date": "24 Nov", "fmt": "Image", "by": "Inarah Nor Hashimi", "theme": "Community & Events", "impr": 1889, "clicks": 91, "ctr": 4.82, "er": 7.89, "react": 54, "com": 2, "rep": 2, "url": "https://www.linkedin.com/feed/update/urn:li:activity:7531039032517091328", "title": "“If it takes a moustache to get that conversation going, then so be it.”"}, {"date": "25 Nov", "fmt": "Video", "by": "Oliver Tarpey", "theme": "Startup Proposition", "impr": 1792, "clicks": 107, "ctr": 5.97, "er": 7.48, "react": 25, "com": 1, "rep": 1, "url": "https://www.linkedin.com/feed/update/urn:li:activity:7531401537793851392", "title": "Every founder knows what it's like to be the whole company before there's even a company."}, {"date": "25 Nov", "fmt": "Image", "by": "Oliver Tarpey", "theme": "Member Stories", "impr": 986, "clicks": 26, "ctr": 2.64, "er": 4.77, "react": 16, "com": 0, "rep": 5, "url": "https://www.linkedin.com/feed/update/urn:li:activity:7531328681663741954", "title": "How much can an early-stage startup really get from your corporate experience?"}, {"date": "26 Nov", "fmt": "Document", "by": "Oliver Tarpey", "theme": "Member Stories", "impr": 687, "clicks": 53, "ctr": 7.71, "er": 10.33, "react": 16, "com": 0, "rep": 2, "url": "https://www.linkedin.com/feed/update/urn:li:activity:7531763851655180288", "title": "Big-company experience travels further than most people expect."}], "now": {"organic_impressions": 48220, "new_followers": 1252, "posts": 16, "avg_er": 10.26, "total_clicks": 1644, "total_likes": 662, "total_comments": 65, "total_shares": 71, "ig_posts": 1, "ig_likes": 0, "ig_comments": 4}, "aug": {"organic_impressions": 42631, "new_followers": 835, "posts": 17, "avg_er": 12.61, "total_clicks": 4174, "total_likes": 317, "total_comments": 17, "total_shares": 67, "ig_posts": 16, "ig_likes": 94, "ig_comments": 1}, "nov25": {"organic_impressions": 64302, "new_followers": 1023, "posts": 24, "avg_er": 14.5, "total_clicks": 8290, "total_likes": 839, "total_comments": 141, "total_shares": 146, "ig_posts": 7, "ig_likes": 77, "ig_comments": 0}, "demo": {"func": [["Business Development", 11538], ["Sales", 4766], ["Operations", 3406], ["Marketing", 2708], ["Finance", 2117], ["Information Technology", 2046]], "sen": [["Senior", 15329], ["Director", 7930], ["Entry", 7900], ["Owner", 4019], ["CXO", 3039], ["Manager", 2739]], "ind": [["Software Development", 4764], ["IT Services and IT Consulting", 3907], ["Business Consulting and Services", 2798], ["Technology, Information and Internet", 2692], ["Financial Services", 2446], ["Advertising Services", 1417]], "size": [["2-10", 7629], ["11-50", 6979], ["51-200", 6540], ["10001+", 6269], ["1001-5000", 4837], ["201-500", 3534]]}, "ceo": [{"date": "17 Nov", "react": 627, "com": 184, "rep": 5, "url": "https://www.linkedin.com/feed/update/urn:li:activity:7528415955148992512", "title": "Last night I won Scaleup Entrepreneur of the Year at the The Allica Bank Great British Entrepreneur Awards. Feels…"}, {"date": "06 Nov", "react": 13, "com": 3, "rep": 5, "url": "https://www.linkedin.com/feed/update/urn:li:activity:7524416504038080512", "title": "Connectd is hiring! We are a highly ambitious team driving to set 100,000 people free from corporate careers over the…"}]};
+const RED='#f60039',DARK='#5d0027',GREEN='#51e668',TXT='#202020';
+Chart.defaults.font.family="'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif";
+Chart.defaults.color='#666';
+Chart.defaults.plugins.legend.labels.usePointStyle=true;
+const grid={color:'#f0eeec'};
+const fmt=n=>n==null?'—':(+n).toLocaleString();
+
+// Platform
+new Chart(cPlatform,{type:'bar',data:{labels:['Avg likes / reactions','Avg comments','Avg shares / reposts'],datasets:[
+ {label:'LinkedIn',data:D.li_avg,backgroundColor:RED,borderRadius:8},
+ {label:'Instagram',data:D.ig_avg,backgroundColor:DARK,borderRadius:8}]},
+ options:{maintainAspectRatio:false,scales:{y:{beginAtZero:true,grid},x:{grid:{display:false}}},plugins:{legend:{position:'bottom'}}}});
+
+// Format
+new Chart(cFormat,{type:'bar',data:{labels:D.formats.map(f=>`${f.f} (${f.n})`),datasets:[
+ {label:'Avg CTR %',data:D.formats.map(f=>f.ctr),backgroundColor:RED,borderRadius:8},
+ {label:'Avg ER %',data:D.formats.map(f=>f.er),backgroundColor:DARK,borderRadius:8}]},
+ options:{maintainAspectRatio:false,scales:{y:{beginAtZero:true,grid,ticks:{callback:v=>v+'%'}},x:{grid:{display:false}}},
+ plugins:{legend:{position:'bottom'},tooltip:{callbacks:{afterBody:(it)=>'Avg impressions: '+fmt(D.formats[it[0].dataIndex].impr)}}}}});
+
+// Frequency
+new Chart(cFreq,{type:'line',data:{labels:D.day_labels,datasets:[
+ {label:'LinkedIn',data:D.li_day,borderColor:RED,backgroundColor:RED,tension:0,pointRadius:3},
+ {label:'Instagram',data:D.ig_day,borderColor:GREEN,backgroundColor:GREEN,tension:0,pointRadius:3}]},
+ options:{maintainAspectRatio:false,scales:{y:{beginAtZero:true,ticks:{stepSize:1},grid},x:{grid:{display:false},ticks:{maxRotation:0,autoSkip:true,maxTicksLimit:15}}},plugins:{legend:{position:'bottom'}}}});
+
+new Chart(cImpr,{type:'line',data:{labels:D.day_labels,datasets:[{label:'Impressions',data:D.impr_day,borderColor:RED,backgroundColor:'rgba(246,0,57,.08)',fill:true,tension:.3,pointRadius:2}]},
+ options:{maintainAspectRatio:false,scales:{y:{beginAtZero:true,grid},x:{grid:{display:false},ticks:{maxRotation:0,maxTicksLimit:8}}},plugins:{legend:{display:false}}}});
+new Chart(cFol,{type:'bar',data:{labels:D.day_labels,datasets:[{label:'New followers',data:D.fol_day,backgroundColor:DARK,borderRadius:4}]},
+ options:{maintainAspectRatio:false,scales:{y:{beginAtZero:true,grid},x:{grid:{display:false},ticks:{maxRotation:0,maxTicksLimit:8}}},plugins:{legend:{display:false}}}});
+
+// Themes (gradient dark→red by rank)
+(function(){
+ const n=D.themes.length;
+ const lerp=(a,b,t)=>Math.round(a+(b-a)*t);
+ const cols=D.themes.map((_,i)=>{const t=n>1?i/(n-1):0;return`rgb(${lerp(0x5d,0xf6,t)},${lerp(0x00,0x00,t)},${lerp(0x27,0x39,t)})`;});
+ new Chart(cTheme,{type:'bar',data:{labels:D.themes.map(t=>`${t[0]} (${t[2]})`),datasets:[{data:D.themes.map(t=>t[1]),backgroundColor:cols,borderRadius:8}]},
+  options:{indexAxis:'y',maintainAspectRatio:false,scales:{x:{beginAtZero:true,grid},y:{grid:{display:false}}},plugins:{legend:{display:false}}}});
+})();
+
+// Comparison cards
+function card(lbl,c,p,f,suffix){const d=p?((c-p)/p*100):null;const cls=d==null||Math.abs(d)<1?'neu':(d>0?'up':'down');
+ const ar=cls==='up'?'↑':cls==='down'?'↓':'→';
+ return`<div class="comp-card"><div class="bar ${cls}"></div><div class="lbl">${lbl}</div><div class="cur">${f(c)}${suffix||''}</div><div class="prev">was ${f(p)}${suffix||''}</div>${d==null?'':`<span class="cbadge ${cls}">${ar} ${Math.abs(d).toFixed(1)}%</span>`}</div>`;}
+function setComp(m){bMom.classList.toggle('active',m==='mom');bYoy.classList.toggle('active',m==='yoy');
+ const p=m==='mom'?D.aug:D.nov25,c=D.now;
+ compCards.innerHTML=[card('LI organic impressions',c.organic_impressions,p.organic_impressions,fmt),card('LI new followers',c.new_followers,p.new_followers,fmt),
+  card('LI posts',c.posts,p.posts,fmt),card('LI avg engagement rate',c.avg_er,p.avg_er,v=>(+v).toFixed(2),'%'),card('LI clicks',c.total_clicks,p.total_clicks,fmt),
+  card('LI likes',c.total_likes,p.total_likes,fmt),card('LI comments',c.total_comments,p.total_comments,fmt),card('LI reposts',c.total_shares,p.total_shares,fmt),
+  card('IG posts',c.ig_posts,p.ig_posts,fmt),card('Impressions per post',Math.round(c.organic_impressions/c.posts),Math.round(p.organic_impressions/p.posts),fmt)].join('');}
+setComp('mom');
+
+// Posts table
+(function(){
+ const tb=document.querySelector('#postTable tbody');
+ const top=[...D.posts].sort((a,b)=>b.er-a.er).slice(0,3).map(p=>p.url);
+ let rows=[...D.posts],key='date',asc=true;
+ const order=D.posts.map(p=>p.url);
+ function render(){tb.innerHTML=rows.map(p=>`<tr class="${top.includes(p.url)?'top-post':''}"><td>${p.date}</td><td><a href="${p.url}" target="_blank" rel="noopener">${p.title.replace(/</g,'&lt;')}</a></td><td><span class="pill">${p.fmt}</span></td><td>${p.theme}</td><td>${p.by}</td><td>${fmt(p.impr)}</td><td>${fmt(p.clicks)}</td><td>${p.ctr.toFixed(1)}%</td><td>${p.er.toFixed(1)}%</td><td>${p.react}</td><td>${p.com}</td><td>${p.rep}</td></tr>`).join('');}
+ document.querySelectorAll('#postTable th').forEach(th=>th.onclick=()=>{const k=th.dataset.k;asc=key===k?!asc:(k==='date'||k==='title');key=k;
+  rows.sort((a,b)=>{let x=a[k],y=b[k];if(k==='date'){x=order.indexOf(a.url);y=order.indexOf(b.url);}return(x>y?1:x<y?-1:0)*(asc?1:-1);});render();});
+ render();
+ ceoList.innerHTML=D.ceo.map(c=>`<a href="${c.url}" target="_blank" rel="noopener" style="color:var(--dark);">${c.date} — ${c.title.replace(/</g,'&lt;').slice(0,70)}…</a> (${c.react} reactions, ${c.com} comments)`).join(' · ');
+})();
+
+// Mentions (0 captured) — timeline + cards fall back to empty state
+(function(){
+ const days=D.day_labels.map(()=>0);
+ new Chart(cMent,{type:'bar',data:{labels:D.day_labels,datasets:[{data:days,backgroundColor:GREEN,borderRadius:4}]},
+  options:{maintainAspectRatio:false,scales:{y:{beginAtZero:true,max:3,ticks:{stepSize:1,color:'rgba(255,255,255,.5)'},grid:{color:'rgba(255,255,255,.08)'}},x:{grid:{display:false},ticks:{color:'rgba(255,255,255,.5)',maxRotation:0,maxTicksLimit:8}}},plugins:{legend:{display:false}}}});
+ const reshared=[
+  {a:'Jeremy Laight',d:'05 Nov',r:179,c:106,s:5,u:'https://www.linkedin.com/feed/update/urn:li:activity:7524060035224633344'},
+  {a:'William Gadsby Peet',d:'06 Nov',r:140,c:27,s:2,u:'https://www.linkedin.com/feed/update/urn:li:activity:7524416106099281920'},
+  {a:'Noel Warnell',d:'19 Nov',r:110,c:22,s:3,u:'https://www.linkedin.com/feed/update/urn:li:activity:7529138006566379520'},
+  {a:'Ahzam Ausaf',d:'16 Nov',r:81,c:68,s:2,u:'https://www.linkedin.com/feed/update/urn:li:activity:7528070660968050688'},
+  {a:'Catherine Nichols',d:'05 Nov',r:80,c:21,s:4,u:'https://www.linkedin.com/feed/update/urn:li:activity:7524060328196894721'},
+  {a:'Kyle Mountford',d:'03 Nov',r:68,c:16,s:1,u:'https://www.linkedin.com/feed/update/urn:li:activity:7523342251167469568'}];
+ const avg=reshared.reduce((s,m)=>s+m.r+m.c+m.s,0)/reshared.length;
+ mCards.innerHTML=`<p style="font-size:12px;color:rgba(255,255,255,.55);margin-bottom:12px;">In place of mentions: the six most-engaged member posts the page reshared in November. Green border = above the group's average engagement.</p>`+
+  reshared.map(m=>{const e=m.r+m.c+m.s;return`<div class="mention-card ${e>avg?'above-avg':''}"><div class="m-author">${m.a}</div><div class="m-date">${m.d} 2026 · reshared by Connectd</div><div class="m-metrics"><span><strong>${m.r}</strong> reactions</span><span><strong>${m.c}</strong> comments</span><span><strong>${m.s}</strong> reposts</span><a href="${m.u}" target="_blank" rel="noopener">View post →</a></div></div>`}).join('');
+})();
+
+// Demographics
+function demo(id,rows){document.getElementById(id).innerHTML=rows.map(r=>`<li><span>${r[0].replace(/, United Kingdom, United Kingdom/,', UK')}</span><span>${fmt(r[1])}</span></li>`).join('');}
+demo('demoFunc',D.demo.func);demo('demoSen',D.demo.sen);demo('demoInd',D.demo.ind);
 </script>
 </body>
 </html>
