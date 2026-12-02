@@ -1437,6 +1437,80 @@
       }
     },
     {
+      "label": "September 2026",
+      "year_month": "2026-09",
+      "url": "2026-09.html",
+      "linkedin": {
+        "organic_impressions": 40821,
+        "total_impressions": 138548,
+        "new_followers": 1385,
+        "posts": 10,
+        "avg_er": 5.6,
+        "total_clicks": 1410,
+        "total_likes": 309,
+        "total_comments": 10,
+        "total_shares": 59,
+        "total_reactions": 309,
+        "mentions": 58
+      },
+      "instagram": {
+        "posts": 6,
+        "total_views": null,
+        "total_reach": null,
+        "total_likes": 19,
+        "total_comments": 0,
+        "total_saves": null,
+        "total_shares": null,
+        "avg_er": null,
+        "followers": 2112
+      },
+      "combined": {
+        "li_organic_impressions": 40821,
+        "total_impressions": 138548,
+        "total_shares": 59,
+        "total_reactions": 309,
+        "li_avg_er": 5.6,
+        "ig_avg_er": null
+      }
+    },
+    {
+      "label": "October 2026",
+      "year_month": "2026-10",
+      "url": "2026-10.html",
+      "linkedin": {
+        "organic_impressions": 49920,
+        "total_impressions": 62199,
+        "new_followers": 1074,
+        "posts": 12,
+        "avg_er": 9.3,
+        "total_clicks": 2773,
+        "total_likes": 375,
+        "total_comments": 31,
+        "total_shares": 77,
+        "total_reactions": 375,
+        "mentions": 69
+      },
+      "instagram": {
+        "posts": 0,
+        "total_views": null,
+        "total_reach": null,
+        "total_likes": 0,
+        "total_comments": 0,
+        "total_saves": null,
+        "total_shares": null,
+        "avg_er": null,
+        "followers": 2112
+      },
+      "combined": {
+        "li_organic_impressions": 49920,
+        "total_impressions": 62199,
+        "total_shares": 77,
+        "total_reactions": 375,
+        "li_avg_er": 9.3,
+        "ig_avg_er": null
+      }
+    },
+    {
       "label": "November 2026",
       "year_month": "2026-11",
       "url": "2026-11.html",
@@ -1450,7 +1524,8 @@
         "total_likes": 662,
         "total_comments": 65,
         "total_shares": 71,
-        "total_reactions": 662
+        "total_reactions": 662,
+        "mentions": 88
       },
       "instagram": {
         "posts": 1,
@@ -1461,8 +1536,7 @@
         "total_saves": null,
         "total_shares": null,
         "avg_er": null,
-        "followers": 2112,
-        "note": "1 post; like count hidden"
+        "followers": 2112
       },
       "combined": {
         "li_organic_impressions": 48220,

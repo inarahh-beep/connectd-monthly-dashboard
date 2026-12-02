@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Connectd — October 2026 Social Media Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--bg:#f7f6f5;--red:#f60039;--dark:#5d0027;--green:#51e668;--text:#202020;--muted:#777;--border:#ebe8e6;--font:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;--radius:18px;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;}
+.page-content{max-width:1200px;margin:0 auto;padding:32px 16px;}
+.page-header{text-align:center;margin-bottom:40px;}
+.page-header h1{font-size:28px;font-weight:800;color:var(--dark);margin-bottom:6px;}
+.page-header .sub{font-size:14px;color:#888;margin-bottom:4px;}
+.badge{display:inline-block;background:var(--dark);color:#fff;font-size:11px;font-weight:700;padding:4px 14px;border-radius:999px;letter-spacing:.5px;margin-top:8px;}
+.section{margin-bottom:48px;}
+.section-label{font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--red);margin-bottom:6px;}
+.section-title{font-size:20px;font-weight:800;color:var(--dark);margin-bottom:20px;}
+.findings-card{background:var(--dark);border-radius:var(--radius);padding:32px 36px;}
+.findings-card h2{font-size:14px;font-weight:700;color:#fff;margin-bottom:20px;opacity:.7;text-transform:uppercase;letter-spacing:1px;}
+.finding{display:flex;gap:14px;align-items:flex-start;margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid rgba(255,255,255,.1);}
+.finding:last-child{margin-bottom:0;padding-bottom:0;border-bottom:none;}
+.finding-bar{width:4px;min-width:4px;background:var(--red);border-radius:2px;min-height:40px;}
+.finding-text{font-size:15px;font-weight:500;color:#fff;line-height:1.55;}
+.finding-text em{color:var(--green);font-style:normal;font-weight:700;}
+.finding-text .warn{color:#ffd166;font-style:normal;font-weight:700;}
+.stats-band{background:var(--dark);border-radius:var(--radius);padding:20px;display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
+.stat-card{background:rgba(255,255,255,.07);border-radius:14px;padding:22px;border-left:4px solid var(--red);}
+.stat-card .label{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:rgba(255,255,255,.55);margin-bottom:8px;}
+.stat-card .value{font-size:28px;font-weight:800;color:#fff;line-height:1.1;margin-bottom:4px;}
+.stat-card .sub-val{font-size:12px;color:rgba(255,255,255,.5);}
+.chart-card{background:#fff;border-radius:var(--radius);padding:28px;box-shadow:0 2px 12px rgba(0,0,0,.06);margin-bottom:16px;}
+.chart-card h3{font-size:15px;font-weight:700;color:var(--dark);margin-bottom:6px;}
+.chart-card .cap{font-size:12px;color:var(--muted);margin-bottom:18px;}
+.chart-box{position:relative;height:300px;}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.analytics-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;}
+.analytics-card{background:#fff;border-radius:var(--radius);padding:20px;border-top:4px solid var(--red);box-shadow:0 2px 8px rgba(0,0,0,.05);}
+.analytics-card .a-label{font-size:11px;font-weight:700;color:#999;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;}
+.analytics-card .a-value{font-size:22px;font-weight:800;color:var(--dark);}
+.analytics-card .a-sub{font-size:11px;color:#aaa;margin-top:3px;line-height:1.4;}
+.comp-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;}
+.comp-card{background:#fff;border-radius:14px;padding:16px 18px;border:1.5px solid var(--border);position:relative;overflow:hidden;}
+.comp-card .bar{position:absolute;top:0;left:0;width:3px;height:100%;}
+.bar.up{background:#22c55e}.bar.down{background:#ef4444}.bar.neu{background:#9ca3af}
+.comp-card .lbl{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin-bottom:8px;}
+.comp-card .cur{font-size:21px;font-weight:900;color:var(--dark);}
+.comp-card .prev{font-size:11px;color:var(--muted);margin:3px 0 7px;}
+.cbadge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:800;}
+.cbadge.up{background:#dcfce7;color:#166534}.cbadge.down{background:#fee2e2;color:#991b1b}.cbadge.neu{background:#f3f4f6;color:#6b7280}
+.toggle{display:flex;background:rgba(93,0,39,.08);border-radius:10px;padding:4px;gap:3px;width:fit-content;margin-bottom:16px;}
+.toggle button{padding:7px 20px;border-radius:7px;border:none;font-size:12px;font-weight:700;cursor:pointer;background:transparent;color:var(--muted);font-family:var(--font);}
+.toggle button.active{background:var(--dark);color:#fff;}
+.table-wrap{overflow-x:auto;}
+.data-table{width:100%;border-collapse:collapse;font-size:12px;min-width:860px;}
+.data-table th{text-align:left;padding:10px 12px;background:var(--dark);color:#fff;font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.5px;cursor:pointer;white-space:nowrap;}
+.data-table td{padding:10px 12px;border-top:1px solid #f0f0f0;vertical-align:top;}
+.data-table tr.top-post td{background:#f0fff4;}
+.data-table tr.top-post td:first-child{border-left:4px solid var(--green);}
+.data-table a{color:var(--dark);text-decoration:none;font-weight:500;}
+.data-table a:hover{color:var(--red);text-decoration:underline;}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:10px;font-weight:700;background:#f3eef0;color:var(--dark);}
+.mentions-section{background:var(--dark);border-radius:var(--radius);padding:32px;}
+.mentions-section .section-title{color:#fff;}
+.mentions-section .section-label{color:rgba(255,255,255,.5);}
+.mention-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:24px;}
+.mention-stat{background:rgba(255,255,255,.08);border-radius:14px;padding:16px;text-align:center;}
+.mention-stat .ms-val{font-size:24px;font-weight:800;color:#fff;}
+.mention-stat .ms-label{font-size:11px;color:rgba(255,255,255,.5);margin-top:4px;}
+.mention-card{background:rgba(255,255,255,.06);border-radius:14px;padding:16px 20px;margin-bottom:12px;border-left:3px solid rgba(255,255,255,.15);}
+.mention-card.above-avg{border-left-color:var(--green);}
+.mention-card .m-author{font-size:13px;font-weight:700;color:#fff;margin-bottom:4px;}
+.mention-card .m-date{font-size:11px;color:rgba(255,255,255,.45);margin-bottom:8px;}
+.mention-card .m-text{font-size:12px;color:rgba(255,255,255,.75);line-height:1.6;margin-bottom:10px;}
+.mention-card .m-metrics{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:rgba(255,255,255,.6);}
+.mention-card .m-metrics strong{color:var(--green);}
+.mention-card a{color:var(--green);font-size:12px;text-decoration:none;}
+.empty-note{background:rgba(255,209,102,.12);border:1px solid rgba(255,209,102,.4);color:#ffd166;border-radius:14px;padding:16px 20px;font-size:13px;line-height:1.6;margin-bottom:20px;}
+.sub-h{font-size:12px;font-weight:700;color:rgba(255,255,255,.6);text-transform:uppercase;letter-spacing:1px;margin:20px 0 12px;}
+.demo-list{list-style:none;font-size:13px;}
+.demo-list li{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #f2f0ef;}
+.demo-list li span:last-child{font-weight:700;color:var(--dark);}
+footer{text-align:center;padding:32px 0;font-size:12px;color:#aaa;border-top:1px solid #e8e8e8;margin-top:48px;}
+@media(max-width:860px){.stats-band{grid-template-columns:1fr 1fr;}.two-col{grid-template-columns:1fr;}}
+@media(max-width:520px){.stats-band{grid-template-columns:1fr;}.mention-stats{grid-template-columns:1fr;}.findings-card{padding:24px 20px;}.chart-card{padding:20px;}}
+</style>
+</head>
+<body>
+
+<!-- PASSWORD GATE (same as other monthly pages) -->
+<div id="passwordGate" style="position:fixed;inset:0;background:var(--dark);z-index:9999;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:20px;">
+  <div style="text-align:center;margin-bottom:8px;">
+    <span style="font-size:32px;">📊</span>
+    <div style="font-size:20px;font-weight:800;color:#fff;margin-top:8px;">Connectd Dashboard</div>
+    <div style="font-size:13px;color:rgba(255,255,255,.45);margin-top:4px;">Enter password to continue</div>
+  </div>
+  <div style="display:flex;gap:10px;align-items:center;">
+    <input id="pwInput" type="password" placeholder="Password" onkeydown="if(event.key==='Enter')checkPw()" style="padding:12px 16px;border-radius:10px;border:2px solid rgba(255,255,255,.15);background:rgba(255,255,255,.08);color:#fff;font-size:15px;outline:none;width:220px;" autofocus/>
+    <button onclick="checkPw()" style="padding:12px 20px;background:var(--red);color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;">Go</button>
+  </div>
+  <div id="pwError" style="color:#ffd166;font-size:13px;display:none;">Incorrect password — try again.</div>
+</div>
+<script>
+(function(){try{if(sessionStorage.getItem('cdAuth')==='ok'){document.getElementById('passwordGate').style.display='none';}}catch(e){}})();
+function checkPw(){const val=document.getElementById('pwInput').value;if(val==='connectdsocials'){try{sessionStorage.setItem('cdAuth','ok');}catch(e){}document.getElementById('passwordGate').style.display='none';}else{document.getElementById('pwError').style.display='block';document.getElementById('pwInput').value='';document.getElementById('pwInput').focus();}}
+</script>
+
+<!-- MONTH NAV -->
+<div id="monthNav" style="background:var(--dark);padding:10px 20px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,.3);flex-wrap:wrap;gap:8px;">
+  <div style="display:flex;align-items:center;gap:8px;">
+    <span style="color:rgba(255,255,255,.7);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1px;">📊 Connectd Dashboard</span>
+    <a href="trends.html" style="color:rgba(255,255,255,.85);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;text-decoration:none;background:rgba(255,255,255,.1);padding:5px 13px;border-radius:7px;border:1px solid rgba(255,255,255,.15);">📈 Trends</a>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px;">
+    <label for="monthSelect" style="color:rgba(255,255,255,.5);font-size:12px;">Month:</label>
+    <select id="monthSelect" onchange="if(this.value)window.location.href=this.value;" style="background:#fff;color:var(--dark);border:none;border-radius:8px;padding:6px 12px;font-size:13px;font-weight:700;cursor:pointer;outline:none;">
+      <option value="">October 2026</option>
+    </select>
+  </div>
+</div>
+<script>
+fetch('months.json').then(r=>r.json()).then(months=>{
+  const sel=document.getElementById('monthSelect');sel.innerHTML='';
+  const page=window.location.pathname.split('/').pop()||'index.html';
+  months.forEach(m=>{const o=document.createElement('option');o.value=m.url;o.textContent=m.label;if(m.url===page||((page==='index.html'||page==='')&&m.url==='2026-10.html'))o.selected=true;sel.appendChild(o);});
+}).catch(()=>{});
+</script>
+
+<div class="page-content">
+<header class="page-header">
+  <div style="display:inline-block;background:var(--dark);color:#fff;border-radius:14px;padding:12px 20px;margin-bottom:20px;">
+    <span style="font-size:24px;margin-right:8px;">📊</span><span style="font-size:16px;font-weight:800;vertical-align:middle;">Connectd</span>
+  </div>
+  <h1>Social Media Analytics Dashboard</h1>
+  <p class="sub">October 2026 · LinkedIn Company Page &amp; Instagram @connectduk</p>
+  <p class="sub">LinkedIn followers: just under 50,000 (milestone reached 18 Nov) · Instagram followers: 2,112</p>
+  <span class="badge">Data: LinkedIn Page Admin Export + Apify scrape · Built with Claude</span>
+</header>
+
+<!-- 0 HEADLINE FINDINGS -->
+<div class="section">
+  <div class="section-label">Section 0</div>
+  <div class="section-title">Headline Findings — October 2026</div>
+  <div class="findings-card">
+    <h2>🔍 What happened this month</h2>
+    <div class="finding"><div class="finding-bar"></div><div class="finding-text">Organic reach grew as paid fell away: <em>49,920 organic impressions from 12 posts</em>, up 22% on September (40,821), while sponsored impressions dropped from 97,727 to 12,279. Still 30% below October 2025 (71,421 from 23 posts).</div></div>
+    <div class="finding"><div class="finding-bar"></div><div class="finding-text">Member-story documents were the standout format: 5 posts averaged <em>13.6% CTR and 15.6% engagement rate</em>, and also out-reached images (2,853 vs 1,920 avg impressions). The 22 Oct “right match” document hit <em>19.3% CTR</em>, the best of the month.</div></div>
+    <div class="finding"><div class="finding-bar"></div><div class="finding-text">With more documents, quality recovered: <em>2,773 clicks</em> (nearly double September's 1,410) and a <em>9.3% avg engagement rate</em> (September 5.6%). The top post by impressions was the 13 Oct “We're hiring!” text post (7,029).</div></div>
+    <div class="finding"><div class="finding-bar"></div><div class="finding-text"><em>1,074 new followers</em>, down 22% on September's 1,385 (a month with heavy paid promotion) and about half of October 2025 (2,147).</div></div>
+    <div class="finding"><div class="finding-bar"></div><div class="finding-text"><span class="warn">⚠️ Uneven cadence:</span> nothing went out 1–6 Oct or 15–20 Oct, and 7 of the 12 posts landed in the last 11 days of the month.</div></div>
+    <div class="finding"><div class="finding-bar"></div><div class="finding-text"><span class="warn">⚠️ Instagram: no posts at all in October.</span> On LinkedIn, <em>69 posts by other people tagged Connectd</em>, led by member placement announcements and certificate shares.</div></div>
+  </div>
+</div>
+
+<!-- 1 SUMMARY STATS -->
+<div class="section">
+  <div class="section-label">Section 1</div>
+  <div class="section-title">Summary Stats</div>
+  <div class="stats-band">
+    <div class="stat-card"><div class="label">Total posts analysed</div><div class="value">12</div><div class="sub-val">12 LinkedIn page · 0 Instagram</div></div>
+    <div class="stat-card"><div class="label">Avg engagement rate</div><div class="value">9.30%</div><div class="sub-val">LinkedIn page posts (admin export)</div></div>
+    <div class="stat-card"><div class="label">Most active platform</div><div class="value">LinkedIn</div><div class="sub-val">12 posts vs 0 on Instagram</div></div>
+    <div class="stat-card"><div class="label">Top content theme</div><div class="value" style="font-size:22px;">Member Stories</div><div class="sub-val">56 avg engagements / post</div></div>
+  </div>
+  <div class="analytics-grid" style="margin-top:16px;">
+    <div class="analytics-card"><div class="a-label">Organic impressions</div><div class="a-value">49,920</div><div class="a-sub">All page content, daily metrics</div></div>
+    <div class="analytics-card"><div class="a-label">Post impressions</div><div class="a-value">31,926</div><div class="a-sub">12 posts created in October</div></div>
+    <div class="analytics-card"><div class="a-label">Clicks</div><div class="a-value">2,773</div><div class="a-sub">Avg CTR 7.44%</div></div>
+    <div class="analytics-card"><div class="a-label">New followers</div><div class="a-value">1,074</div><div class="a-sub">Followers export, 1–31 Oct</div></div>
+    <div class="analytics-card"><div class="a-label">Page views</div><div class="a-value">24,829</div><div class="a-sub">10,715 unique visitors (summed daily)</div></div>
+  </div>
+</div>
+
+<!-- MoM / YoY -->
+<div class="section">
+  <div class="section-label">Section 2</div>
+  <div class="section-title">Month-over-Month &amp; Year-over-Year</div>
+  <div class="toggle"><button id="bMom" class="active" onclick="setComp('mom')">vs September 2026</button><button id="bYoy" onclick="setComp('yoy')">vs October 2025</button></div>
+  <p style="font-size:12px;color:var(--muted);margin-bottom:14px;">Month-over-month compares with the previous month.</p>
+  <div class="comp-cards" id="compCards"></div>
+</div>
+
+<!-- 3 ENGAGEMENT BY PLATFORM -->
+<div class="section">
+  <div class="section-label">Section 3</div>
+  <div class="section-title">Engagement by Platform</div>
+  <div class="two-col">
+    <div class="chart-card">
+      <h3>Avg engagement per post — LinkedIn vs Instagram</h3>
+      <p class="cap">LinkedIn: reactions, comments and reposts from the Apify scrape (12 page posts). Instagram: no posts this month, so its bars are zero.</p>
+      <div class="chart-box"><canvas id="cPlatform"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3>LinkedIn — performance by format</h3>
+      <p class="cap">Avg CTR and engagement rate (admin export). Post count in brackets.</p>
+      <div class="chart-box"><canvas id="cFormat"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<!-- 4 POSTING FREQUENCY -->
+<div class="section">
+  <div class="section-label">Section 4</div>
+  <div class="section-title">Posting Frequency Over Time</div>
+  <div class="chart-card">
+    <h3>Posts per day — October 2026</h3>
+    <p class="cap">LinkedIn company page posts vs Instagram posts, every day of the month.</p>
+    <div class="chart-box" style="height:260px;"><canvas id="cFreq"></canvas></div>
+  </div>
+  <div class="two-col">
+    <div class="chart-card">
+      <h3>LinkedIn impressions by day</h3>
+      <p class="cap">Total impressions across all page content (Metrics sheet).</p>
+      <div class="chart-box" style="height:240px;"><canvas id="cImpr"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3>New LinkedIn followers by day</h3>
+      <p class="cap">1,074 total. Steady through the month; best days were 5, 8 and 22 Oct (57–59 each).</p>
+      <div class="chart-box" style="height:240px;"><canvas id="cFol"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<!-- 5 THEMES -->
+<div class="section">
+  <div class="section-label">Section 5</div>
+  <div class="section-title">Top Content Themes</div>
+  <div class="chart-card">
+    <h3>Avg engagements per post by theme</h3>
+    <p class="cap">Reactions + comments + reposts, LinkedIn page and Instagram combined. Post count in brackets.</p>
+    <div class="chart-box" style="height:280px;"><canvas id="cTheme"></canvas></div>
+  </div>
+</div>
+
+<!-- 6 ALL POSTS -->
+<div class="section">
+  <div class="section-label">Section 6</div>
+  <div class="section-title">All LinkedIn Page Posts</div>
+  <div class="chart-card">
+    <p class="cap">Click a column to sort. Green rows = top 3 by engagement rate. Team: Lynn Cahillane: 5 · Inarah Nor Hashimi: 5 · Sarah Zia: 2.</p>
+    <div class="table-wrap"><table class="data-table" id="postTable"><thead><tr>
+      <th data-k="date">Date</th><th data-k="title">Post</th><th data-k="fmt">Format</th><th data-k="theme">Theme</th><th data-k="by">Posted by</th>
+      <th data-k="impr">Impr.</th><th data-k="clicks">Clicks</th><th data-k="ctr">CTR</th><th data-k="er">ER</th><th data-k="react">React.</th><th data-k="com">Com.</th><th data-k="rep">Reposts</th>
+    </tr></thead><tbody></tbody></table></div>
+    <p class="cap" style="margin-top:14px;">CEO personal posts reshared by the page (no admin metrics): <span id="ceoList"></span></p>
+  </div>
+</div>
+
+<!-- 7 MENTIONS -->
+<div class="section">
+  <div class="mentions-section">
+    <div class="section-label">Section 7</div>
+    <div class="section-title">LinkedIn Mentions</div>
+    <div class="mention-stats">
+      <div class="mention-stat"><div class="ms-val">69</div><div class="ms-label">Posts mentioning Connectd</div></div>
+      <div class="mention-stat"><div class="ms-val">2,398</div><div class="ms-label">Total engagements on those posts</div></div>
+      <div class="mention-stat"><div class="ms-val" style="font-size:16px;line-height:1.4;">Edward Beavington (4)</div><div class="ms-label">Top author by mentions</div></div>
+    </div>
+    <p style="font-size:12px;color:rgba(255,255,255,.5);margin-bottom:8px;">Posts by other people that tag the Connectd page (Apify search, 2 Dec). LinkedIn search caps results, so treat these as a floor.</p>
+    <div class="sub-h">Mentions per day</div>
+    <div style="position:relative;height:170px;"><canvas id="cMent"></canvas></div>
+    <div class="sub-h">Top authors</div>
+    <div id="mAuthors" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
+    <div class="sub-h">Most-engaged mentions</div>
+    <div id="mCards"></div>
+  </div>
+</div>
+
+<!-- 8 INSTAGRAM + AUDIENCE -->
+<div class="section">
+  <div class="section-label">Section 8</div>
+  <div class="section-title">Instagram &amp; Audience</div>
+  <div class="two-col">
+    <div class="chart-card">
+      <h3>Instagram — October 2026</h3>
+      <p class="cap">@connectduk · 2,112 followers</p>
+      <p style="font-size:14px;line-height:1.6;">No Instagram posts were published this month. The account went quiet between 11 Sep and 6 Nov 2026.</p>
+    </div>
+    <div class="chart-card">
+      <h3>Top follower job functions</h3>
+      <p class="cap">Total followers by function (followers export).</p>
+      <ul class="demo-list" id="demoFunc"></ul>
+    </div>
+  </div>
+  <div class="two-col">
+    <div class="chart-card"><h3>Top follower seniorities</h3><ul class="demo-list" id="demoSen"></ul></div>
+    <div class="chart-card"><h3>Top follower industries</h3><ul class="demo-list" id="demoInd"></ul></div>
+  </div>
+</div>
+
+<footer>Connectd · October 2026 · LinkedIn Page Admin export (1–31 Oct) + Apify scrapes (LinkedIn page posts &amp; mentions 2 Dec 2026) · Reaction counts reflect scrape date, not month end.</footer>
+</div>
+
+<script>
+const D={"li_avg": [31.2, 2.6, 6.4], "ig_avg": [0, 0, 0], "day_labels": ["1 Oct", "2 Oct", "3 Oct", "4 Oct", "5 Oct", "6 Oct", "7 Oct", "8 Oct", "9 Oct", "10 Oct", "11 Oct", "12 Oct", "13 Oct", "14 Oct", "15 Oct", "16 Oct", "17 Oct", "18 Oct", "19 Oct", "20 Oct", "21 Oct", "22 Oct", "23 Oct", "24 Oct", "25 Oct", "26 Oct", "27 Oct", "28 Oct", "29 Oct", "30 Oct", "31 Oct"], "li_day": [0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 1, 2, 1, 0, 0], "ig_day": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "impr_day": [3165, 2309, 1356, 1578, 4736, 4421, 1867, 3132, 2084, 670, 609, 1486, 5917, 3591, 2387, 2249, 685, 445, 1424, 1517, 1462, 2424, 1404, 424, 434, 1375, 1977, 3270, 2309, 1137, 355], "fol_day": [37, 31, 15, 9, 58, 48, 47, 59, 36, 15, 11, 43, 46, 43, 40, 44, 12, 17, 36, 44, 54, 57, 26, 17, 4, 38, 54, 43, 46, 36, 8], "ment_day": [2, 1, 1, 0, 2, 4, 7, 1, 5, 1, 0, 2, 1, 4, 5, 0, 0, 0, 1, 2, 2, 4, 2, 0, 0, 4, 6, 8, 1, 3, 0], "themes": [["Member Stories", 55.5, 4], ["Startup Proposition", 47.0, 2], ["Awards & Milestones", 43.5, 2], ["Hiring", 27.0, 1], ["Expert Advice & Programmes", 22.5, 2], ["Community & Events", 8.0, 1]], "formats": [{"f": "Document", "n": 5, "impr": 2853, "ctr": 13.56, "er": 15.58}, {"f": "Image", "n": 3, "impr": 1920, "ctr": 2.12, "er": 4.85}, {"f": "Video", "n": 1, "impr": 2618, "ctr": 3.17, "er": 3.9}, {"f": "Text", "n": 3, "impr": 3094, "ctr": 3.97, "er": 5.1}], "posts": [{"date": "07 Oct", "fmt": "Document", "by": "Lynn Cahillane", "theme": "Member Stories", "impr": 6658, "clicks": 832, "ctr": 12.5, "er": 13.74, "react": 70, "com": 1, "rep": 12, "url": "https://www.linkedin.com/feed/update/urn:li:activity:7513644413567471616", "title": "Pascal Kornfuehrer spent 20+ years building his career in corporate before bringing that experience to…"}, {"date": "13 Oct", "fmt": "Video", "by": "Lynn Cahillane", "theme": "Expert Advice & Programmes", "impr": 2618, "clicks": 83, "ctr": 3.17, "er": 3.9, "react": 13, "com": 0, "rep": 6, "url": "https://www.linkedin.com/feed/update/urn:li:activity:7515803825685880832", "title": "Your day rate isn’t your old salary divided by five."}, {"date": "13 Oct", "fmt": "Text", "by": "Lynn Cahillane", "theme": "Hiring", "impr": 7029, "clicks": 488, "ctr": 6.94, "er": 7.33, "react": 25, "com": 0, "rep": 2, "url": "https://www.linkedin.com/feed/update/urn:li:activity:7515794314145292289", "title": "We're hiring!"}, {"date": "14 Oct", "fmt": "Text", "by": "Lynn Cahillane", "theme": "Community & Events", "impr": 1340, "clicks": 40, "ctr": 2.99, "er": 3.58, "react": 7, "com": 0, "rep": 1, "url": "https://www.linkedin.com/feed/update/urn:li:activity:7516241655650340865", "title": "We were thrilled to host Remy Mess 👾!"}, {"date": "14 Oct", "fmt": "Text", "by": "Lynn Cahillane", "theme": "Awards & Milestones", "impr": 914, "clicks": 18, "ctr": 1.97, "er": 4.38, "react": 19, "com": 2, "rep": 1, "url": "https://www.linkedin.com/feed/update/urn:li:activity:7516081419476033536", "title": "Connectd is proud to partner with Jeremy Laight, Catherine Nichols and The Slice Network for the inaugural…"}, {"date": "21 Oct", "fmt": "Image", "by": "Inarah Nor Hashimi", "theme": "Startup Proposition", "impr": 1978, "clicks": 48, "ctr": 2.43, "er": 5.56, "react": 48, "com": 8, "rep": 6, "url": "https://www.linkedin.com/feed/update/urn:li:activity:7518702791738097664", "title": "Every founder has blind spots. The hard part is seeing your own."}, {"date": "22 Oct", "fmt": "Document", "by": "Inarah Nor Hashimi", "theme": "Member Stories", "impr": 2058, "clicks": 398, "ctr": 19.34, "er": 21.43, "react": 28, "com": 2, "rep": 13, "url": "https://www.linkedin.com/feed/update/urn:li:activity:7518989734367485952", "title": "The right match puts your experience exactly where it’s needed most."}, {"date": "23 Oct", "fmt": "Document", "by": "Sarah Zia", "theme": "Expert Advice & Programmes", "impr": 1012, "clicks": 25, "ctr": 2.47, "er": 5.04, "react": 19, "com": 1, "rep": 6, "url": "https://www.linkedin.com/feed/update/urn:li:activity:7519444579046060032", "title": "The most ambitious people plan their next chapter before they need it."}, {"date": "27 Oct", "fmt": "Image", "by": "Inarah Nor Hashimi", "theme": "Startup Proposition", "impr": 1354, "clicks": 26, "ctr": 1.92, "er": 4.28, "react": 24, "com": 2, "rep": 6, "url": "https://www.linkedin.com/feed/update/urn:li:activity:7520892110355595264", "title": "AI can help you build a startup faster than ever."}, {"date": "28 Oct", "fmt": "Document", "by": "Sarah Zia", "theme": "Member Stories", "impr": 2525, "clicks": 453, "ctr": 17.94, "er": 20.24, "react": 48, "com": 4, "rep": 6, "url": "https://www.linkedin.com/feed/update/urn:li:activity:7521262558813769730", "title": "Ayelen Fernandez knew she wanted to work with startups. The question was how to turn that ambition into real…"}, {"date": "28 Oct", "fmt": "Image", "by": "Inarah Nor Hashimi", "theme": "Awards & Milestones", "impr": 2428, "clicks": 49, "ctr": 2.02, "er": 4.7, "react": 49, "com": 6, "rep": 10, "url": "https://www.linkedin.com/feed/update/urn:li:activity:7521184703408820224", "title": "We’re proud to be sponsoring the Business Transformation category at The Slice Network’s first-ever Slicer…"}, {"date": "29 Oct", "fmt": "Document", "by": "Inarah Nor Hashimi", "theme": "Member Stories", "impr": 2012, "clicks": 313, "ctr": 15.56, "er": 17.45, "react": 25, "com": 5, "rep": 8, "url": "https://www.linkedin.com/feed/update/urn:li:activity:7521572190518149120", "title": "A portfolio career means choosing work that matters to you. "}], "now": {"organic_impressions": 49920, "new_followers": 1074, "posts": 12, "avg_er": 9.3, "total_clicks": 2773, "total_likes": 375, "total_comments": 31, "total_shares": 77, "ig_posts": 0}, "prev": {"label": "September 2026", "organic_impressions": 40821, "new_followers": 1385, "posts": 10, "avg_er": 5.6, "total_clicks": 1410, "total_likes": 309, "total_comments": 10, "total_shares": 59, "ig_posts": 6}, "yoy": {"label": "October 2025", "organic_impressions": 71421, "new_followers": 2147, "posts": 23, "avg_er": 10.5, "total_clicks": 5504, "total_likes": 898, "total_comments": 55, "total_shares": 128, "ig_posts": 7}, "demo": {"func": [["Business Development", 11538], ["Sales", 4766], ["Operations", 3406], ["Marketing", 2708], ["Finance", 2117], ["Information Technology", 2046]], "sen": [["Senior", 15329], ["Director", 7930], ["Entry", 7900], ["Owner", 4019], ["CXO", 3039], ["Manager", 2739]], "ind": [["Software Development", 4764], ["IT Services and IT Consulting", 3907], ["Business Consulting and Services", 2798], ["Technology, Information and Internet", 2692], ["Financial Services", 2446], ["Advertising Services", 1417]]}, "ceo": [], "mentions": [{"d": "01 Oct", "a": "William Smith", "t": "Original", "l": 105, "c": 28, "s": 0, "e": 133, "u": "https://www.linkedin.com/feed/update/urn:li:activity:7511390103483740161", "x": "I’m thrilled to share that I’ve started a new position as Commercial Lead at enki ÷ 🎉\r"}, {"d": "01 Oct", "a": "Niraj Chatwal", "t": "Original", "l": 26, "c": 2, "s": 1, "e": 29, "u": "https://www.linkedin.com/feed/update/urn:li:activity:7511490313262264321", "x": "I’m happy to share that I’ve obtained a new certification: Certificate issued to Niraj Chatwal by Connectd. A secure TRUE original document. from Connectd!"}, {"d": "02 Oct", "a": "Jessica Minghinelli", "t": "Original", "l": 133, "c": 13, "s": 2, "e": 148, "u": "https://www.linkedin.com/feed/update/urn:li:activity:7511739736856875012", "x": "I've just completed the Board Advisory Academy with Connectd."}, {"d": "03 Oct", "a": "Paul Wakefield", "t": "Original", "l": 12, "c": 2, "s": 0, "e": 14, "u": "https://www.linkedin.com/feed/update/urn:li:activity:7512067769249587200", "x": "I’ve spent 20+ years helping people build businesses."}, {"d": "05 Oct", "a": "Alex Rose", "t": "Original", "l": 18, "c": 5, "s": 1, "e": 24, "u": "https://www.linkedin.com/feed/update/urn:li:activity:7512862929462067201", "x": "🇺🇸 US founders — this one’s for you 🇺🇸 "}, {"d": "05 Oct", "a": "Brooke Kenyon", "t": "Original", "l": 35, "c": 0, "s": 1, "e": 36, "u": "https://www.linkedin.com/feed/update/urn:li:activity:7512863132390940676", "x": "I’m happy to share that I’ve obtained a new certification: The Board Advisory Academy (US) from Connectd!"}, {"d": "06 Oct", "a": "Daniel French", "t": "Original", "l": 8, "c": 3, "s": 0, "e": 11, "u": "https://www.linkedin.com/feed/update/urn:li:activity:7513239031996891136", "x": "\"Isn't board advisory something you do right before you retire?\""}, {"d": "06 Oct", "a": "Jonathan Elinsky", "t": "Original", "l": 18, "c": 5, "s": 1, "e": 24, "u": "https://www.linkedin.com/feed/update/urn:li:activity:7513328976577282048", "x": "Certified and open for business!  👨‍🎓 "}, {"d": "06 Oct", "a": "Rudy Buel, MBA, Certified Sales Leader (CSL)", "t": "Original", "l": 45, "c": 6, "s": 1, "e": 52, "u": "https://www.linkedin.com/feed/update/urn:li:activity:7513225350256934912", "x": "I’m happy to share that I’ve obtained a new certification: Certified Board Advisor from Connectd!"}, {"d": "06 Oct", "a": "James Giggs Ogosi", "t": "Original", "l": 5, "c": 0, "s": 0, "e": 5, "u": "https://www.linkedin.com/feed/update/urn:li:activity:7513271840476356608", "x": "Sometimes an external assessment gives language to work you have already been doing."}, {"d": "07 Oct", "a": "Kevin Cantanhede", "t": "Original", "l": 72, "c": 3, "s": 3, "e": 78, "u": "https://www.linkedin.com/feed/update/urn:li:activity:7513510365918478336", "x": "I've joined Connectd’s Board Advisor Academy and as Board Advisor. "}, {"d": "07 Oct", "a": "Brian Sahl", "t": "Original", "l": 5, "c": 3, "s": 0, "e": 8, "u": "https://www.linkedin.com/feed/update/urn:li:activity:7513664970870648832", "x": "Most compliance dashboards show green right up until an operational failure hits the board table."}, {"d": "07 Oct", "a": "ETA Technologies", "t": "Original", "l": 4, "c": 1, "s": 0, "e": 5, "u": "https://www.linkedin.com/feed/update/urn:li:activity:7513496976634634240", "x": "We've assessed 20,000+ founding teams and work with 300+ investors. When we asked those investors how they use our assessments, most told us the same thing: they're looking for red flags."}, {"d": "07 Oct", "a": "Edward Beavington", "t": "Original", "l": 32, "c": 0, "s": 3, "e": 35, "u": "https://www.linkedin.com/feed/update/urn:li:activity:7513519996308979714", "x": "Something I’ve noticed from a lot of the conversations I’ve had recently…"}, {"d": "07 Oct", "a": "Ruby Taylor", "t": "Original", "l": 12, "c": 4, "s": 0, "e": 16, "u": "https://www.linkedin.com/feed/update/urn:li:activity:7513521176321650689", "x": "Senior people are quietly moving to portfolio careers, and the numbers show it."}, {"d": "07 Oct", "a": "Roei Samuel", "t": "Original", "l": 77, "c": 13, "s": 0, "e": 90, "u": "https://www.linkedin.com/feed/update/urn:li:activity:7513494967546343424", "x": "$0 to $1m ARR. 0 marketing budget. 12 months"}, {"d": "07 Oct", "a": "Andrew Eil", "t": "Original", "l": 29, "c": 3, "s": 1, "e": 33, "u": "https://www.linkedin.com/feed/update/urn:li:activity:7513451416087175168", "x": "I’m happy to share that I’ve obtained a new certification: Board Advisor Academy certification from Connectd!"}, {"d": "08 Oct", "a": "Chandra Sreeraman", "t": "Original", "l": 54, "c": 8, "s": 1, "e": 63, "u": "https://www.linkedin.com/feed/update/urn:li:activity:7513956627608248336", "x": "I started my tech advisory role with Rippla Studios through @Connectd's Transition‑to‑Portfolio Program recently."}, {"d": "09 Oct", "a": "Ruby Taylor", "t": "Original", "l": 9, "c": 0, "s": 0, "e": 9, "u": "https://www.linkedin.com/feed/update/urn:li:activity:7514246595186434048", "x": "If you’re senior and wondering whether your background is right for board advisory or NED roles, it probably is."}, {"d": "09 Oct", "a": "Brandon Eichmeier, MBA, PMP®", "t": "Original", "l": 50, "c": 8, "s": 3, "e": 61, "u": "https://www.linkedin.com/feed/update/urn:li:activity:7514321417467793408", "x": "I’m happy to share that I’ve obtained a new certification: The Board Advisor Academy from Connectd!"}, {"d": "09 Oct", "a": "Nathaniel Opedo", "t": "Original", "l": 13, "c": 1, "s": 0, "e": 14, "u": "https://www.linkedin.com/feed/update/urn:li:activity:7514241066644992000", "x": "The best part of working with founders? You never know who you’re going to meet next."}, {"d": "09 Oct", "a": "Jim Dixon", "t": "Repost", "l": 3, "c": 0, "s": 0, "e": 3, "u": "https://www.linkedin.com/feed/update/urn:li:activity:7514353427343134721", "x": "Really proud to see how far Chris has come in such a short space of time!"}, {"d": "09 Oct", "a": "Chris Crocker", "t": "Original", "l": 51, "c": 9, "s": 4, "e": 64, "u": "https://www.linkedin.com/feed/update/urn:li:activity:7514230366136627200", "x": "A few days ago I was in the Connectd office filming a case study about my experience with their advisors."}, {"d": "10 Oct", "a": "Don Cooke", "t": "Original", "l": 5, "c": 3, "s": 0, "e": 8, "u": "https://www.linkedin.com/feed/update/urn:li:activity:7514607016561147904", "x": "Empathy over technical !!"}, {"d": "12 Oct", "a": "Nathaniel Opedo", "t": "Original", "l": 35, "c": 4, "s": 0, "e": 39, "u": "https://www.linkedin.com/feed/update/urn:li:activity:7515396161302753280", "x": "♠️ Forget the business cards. Sometimes the best networking happens around a poker table."}, {"d": "12 Oct", "a": "Soma Pirityi", "t": "Original", "l": 20, "c": 5, "s": 0, "e": 25, "u": "https://www.linkedin.com/feed/update/urn:li:activity:7515305344353456128", "x": "If AI wrote your deck, it looks like everyone else's."}, {"d": "13 Oct", "a": "James Matthews", "t": "Repost", "l": 9, "c": 2, "s": 0, "e": 11, "u": "https://www.linkedin.com/feed/update/urn:li:activity:7515654484350455808", "x": "Are you in ops and looking to join one of the fastest growing startups in the UK?"}, {"d": "14 Oct", "a": "Jadis Tillery FCIM", "t": "Original", "l": 18, "c": 1, "s": 0, "e": 19, "u": "https://www.linkedin.com/feed/update/urn:li:activity:7516140670873468930", "x": "I’m completely floored to find that I’m a finalist in a second Slicer Awards category -this one is Business Transformation!!! "}, {"d": "14 Oct", "a": "Sophia Ahrel FCIM", "t": "Original", "l": 30, "c": 6, "s": 1, "e": 37, "u": "https://www.linkedin.com/feed/update/urn:li:activity:7516058728320827392", "x": "I knew there was great fractional marketing work happening out there, and judging the Slicer Awards has shown me just how much."}, {"d": "14 Oct", "a": "Hannah Holden", "t": "Repost", "l": 2, "c": 0, "s": 0, "e": 2, "u": "https://www.linkedin.com/feed/update/urn:li:activity:7516046137825447937", "x": "I really enjoyed being involved in the judging of the Business Transformation category at The Slice Awards. Some interesting and thought provoking debate with the panel and our shortlist has been announced today! "}, {"d": "14 Oct", "a": "Alphonce Liguori", "t": "Original", "l": 1, "c": 2, "s": 0, "e": 3, "u": "https://www.linkedin.com/feed/update/urn:li:activity:7516027215302656000", "x": "WabiOps (wabiops.com) is live."}, {"d": "15 Oct", "a": "Edward Beavington", "t": "Original", "l": 11, "c": 4, "s": 0, "e": 15, "u": "https://www.linkedin.com/feed/update/urn:li:activity:7516445389445779456", "x": "An impressive CV doesn't automatically make you a great Board Advisor."}, {"d": "15 Oct", "a": "Tom Darkey", "t": "Original", "l": 65, "c": 9, "s": 2, "e": 76, "u": "https://www.linkedin.com/feed/update/urn:li:activity:7516472843484901376", "x": "Delighted to have completed the Board Advisor Academy with Connectd and received my certification."}, {"d": "15 Oct", "a": "Mo Hallaba", "t": "Original", "l": 2, "c": 1, "s": 0, "e": 3, "u": "https://www.linkedin.com/feed/update/urn:li:activity:7516514038030315520", "x": "Don't intentionally mislead clients just to book a meeting. That's what this company did, and today they're getting blasted on LinkedIn for it. The company is called Connectd and they claim to connect mentors/advisors…"}, {"d": "15 Oct", "a": "The Bright Marketing Company", "t": "Original", "l": 7, "c": 1, "s": 1, "e": 9, "u": "https://www.linkedin.com/feed/update/urn:li:activity:7516401622252404736", "x": "SOOOOOO Proud to be named a Finalist for The Slicer Awards 2026 in the Business Transformation category! 🏆"}, {"d": "15 Oct", "a": "Roei Samuel", "t": "Original", "l": 58, "c": 8, "s": 3, "e": 69, "u": "https://www.linkedin.com/feed/update/urn:li:activity:7516411399632232448", "x": "The secret to our success:"}, {"d": "19 Oct", "a": "Edward Beavington", "t": "Original", "l": 9, "c": 0, "s": 0, "e": 9, "u": "https://www.linkedin.com/feed/update/urn:li:activity:7517891045775360000", "x": "So, what does being a Board Advisor or NED actually involve?"}, {"d": "20 Oct", "a": "Soma Pirityi", "t": "Original", "l": 42, "c": 4, "s": 0, "e": 46, "u": "https://www.linkedin.com/feed/update/urn:li:activity:7518207606851776512", "x": "Back at the Connectd office for a catch-up with Alex Rose, and we're both excited about what's coming on 26 October."}, {"d": "20 Oct", "a": "Andy Rose", "t": "Original", "l": 42, "c": 4, "s": 2, "e": 48, "u": "https://www.linkedin.com/feed/update/urn:li:activity:7518283180437557248", "x": "I’m happy to share that I’ve obtained a new certification: Board Advisor Academy from Connectd!"}, {"d": "21 Oct", "a": "Catherine Nichols", "t": "Original", "l": 37, "c": 6, "s": 0, "e": 43, "u": "https://www.linkedin.com/feed/update/urn:li:activity:7518567565422428160", "x": "12 𝐦𝐨𝐧𝐭𝐡𝐬 𝐚𝐠𝐨 𝐈 𝐝𝐢𝐝𝐧'𝐭 𝐭𝐡𝐢𝐧𝐤 𝐭𝐡𝐢𝐬 𝐰𝐚𝐬 𝐩𝐨𝐬𝐬𝐢𝐛𝐥𝐞."}, {"d": "21 Oct", "a": "Jeremy Laight", "t": "Original", "l": 82, "c": 19, "s": 2, "e": 103, "u": "https://www.linkedin.com/feed/update/urn:li:activity:7518570510188912640", "x": "12 months ago I didn’t think this was on the cards......"}, {"d": "22 Oct", "a": "Daniel Milano, MBA", "t": "Original", "l": 27, "c": 7, "s": 2, "e": 36, "u": "https://www.linkedin.com/feed/update/urn:li:activity:7519023383699714048", "x": "I’m happy to share that I’ve obtained a new certification: The Board Advisor Academy (US) from Connectd!"}, {"d": "22 Oct", "a": "Ruby Taylor", "t": "Original", "l": 14, "c": 3, "s": 0, "e": 17, "u": "https://www.linkedin.com/feed/update/urn:li:activity:7518959521914929152", "x": "Most restaurants can't afford a top chef in the kitchen every night."}, {"d": "22 Oct", "a": "Edward Beavington", "t": "Original", "l": 10, "c": 1, "s": 0, "e": 11, "u": "https://www.linkedin.com/feed/update/urn:li:activity:7518992203646599169", "x": "Not every football team needs a new player to improve... 👀 "}, {"d": "22 Oct", "a": "John Ferguson", "t": "Original", "l": 28, "c": 3, "s": 2, "e": 33, "u": "https://www.linkedin.com/feed/update/urn:li:activity:7519074569077415937", "x": "I’m happy to share that I’ve obtained a new certification: Certificate issued to John Ferguson by Connectd. A secure TRUE original document. from Connectd!"}, {"d": "23 Oct", "a": "Festival of Entrepreneurs", "t": "Original", "l": 2, "c": 0, "s": 1, "e": 3, "u": "https://www.linkedin.com/feed/update/urn:li:activity:7519367066059993088", "x": "A growing business may need experienced leadership long before it is ready to hire another full-time executive."}, {"d": "23 Oct", "a": "SeedLegals", "t": "Original", "l": 8, "c": 0, "s": 0, "e": 8, "u": "https://www.linkedin.com/feed/update/urn:li:activity:7519352295973699584", "x": "The clocks go back this weekend but your founder to-do list probably won't get any shorter."}, {"d": "26 Oct", "a": "Paul McCarthy", "t": "Original", "l": 48, "c": 3, "s": 2, "e": 53, "u": "https://www.linkedin.com/feed/update/urn:li:activity:7520452428857679873", "x": "I’m happy to share that I’ve obtained a new certification: Connectd Board Advisory from Connectd!"}, {"d": "26 Oct", "a": "Jason Shull", "t": "Original", "l": 25, "c": 9, "s": 2, "e": 36, "u": "https://www.linkedin.com/feed/update/urn:li:activity:7520564362667958272", "x": "I’m happy to share that I’ve obtained a new certification: The Board Advisor Academy from Connectd!"}, {"d": "26 Oct", "a": "Rhys Llewellyn", "t": "Original", "l": 73, "c": 15, "s": 6, "e": 94, "u": "https://www.linkedin.com/feed/update/urn:li:activity:7520414890981953536", "x": "18 months ago, Flagged Golf was just an idea me and Rhydian believed would add huge value to golfers around the world. "}, {"d": "26 Oct", "a": "UK Startup Hub", "t": "Original", "l": 37, "c": 1, "s": 4, "e": 42, "u": "https://www.linkedin.com/feed/update/urn:li:activity:7520431710199648256", "x": "Connectd is hiring an AI Operations Manager 🤖"}, {"d": "27 Oct", "a": "Dena Bauckman, CISSP", "t": "Original", "l": 26, "c": 2, "s": 2, "e": 30, "u": "https://www.linkedin.com/feed/update/urn:li:activity:7520851158874357760", "x": "I’m happy to share that I’ve obtained a new certification: Board Advisory Academy from Connectd!"}, {"d": "27 Oct", "a": "Tiffany Perkins", "t": "Original", "l": 27, "c": 9, "s": 2, "e": 38, "u": "https://www.linkedin.com/feed/update/urn:li:activity:7520894212834463746", "x": "I’m happy to share that I’ve obtained a new certification: Certificate issued to Tiffany Perkins by Connectd. A secure TRUE original document. from Connectd!"}, {"d": "27 Oct", "a": "Livia Bernardini", "t": "Repost", "l": 11, "c": 0, "s": 0, "e": 11, "u": "https://www.linkedin.com/feed/update/urn:li:activity:7520775388839612416", "x": "Fractional leadership is one of the sharpest tests of intuition in practice. Looking forward to exploring that with this community on 4 November."}, {"d": "27 Oct", "a": "Catherine Nichols", "t": "Original", "l": 37, "c": 6, "s": 0, "e": 43, "u": "https://www.linkedin.com/feed/update/urn:li:activity:7520757367207018496", "x": "Fractionals aren't just hired for what they've achieved in the past. They're hired for the results they'll deliver in the future."}, {"d": "27 Oct", "a": "Alex Rose", "t": "Original", "l": 27, "c": 2, "s": 1, "e": 30, "u": "https://www.linkedin.com/feed/update/urn:li:activity:7520782381620858880", "x": "Harry Kane played for Leyton Orient..... "}, {"d": "27 Oct", "a": "Jeremy Laight", "t": "Original", "l": 75, "c": 29, "s": 2, "e": 106, "u": "https://www.linkedin.com/feed/update/urn:li:activity:7520757545515290626", "x": "Fractionals aren't just hired for what they've achieved in the past. "}, {"d": "28 Oct", "a": "Lauri Johnson", "t": "Original", "l": 24, "c": 6, "s": 1, "e": 31, "u": "https://www.linkedin.com/feed/update/urn:li:activity:7521249170737786881", "x": "I’m happy to share that I’ve obtained a new certification: The Board Advisor Academy (US) from Connectd!"}, {"d": "28 Oct", "a": "Dr. Mustafa Akıncıoğlu", "t": "Original", "l": 9, "c": 6, "s": 1, "e": 16, "u": "https://www.linkedin.com/feed/update/urn:li:activity:7521218478507233281", "x": "There is a particular value in people who help you think differently when the way forward is not obvious. Some of the most valuable progress happens in the room where someone asks a question you hadn't thought to ask.…"}, {"d": "28 Oct", "a": "Ruby Taylor", "t": "Original", "l": 17, "c": 0, "s": 0, "e": 17, "u": "https://www.linkedin.com/feed/update/urn:li:activity:7521173678475100160", "x": "Moving countries is a good way to think about going from corporate to board advisory."}, {"d": "28 Oct", "a": "Travis Nisbett", "t": "Original", "l": 17, "c": 2, "s": 2, "e": 21, "u": "https://www.linkedin.com/feed/update/urn:li:activity:7521011328757481472", "x": "I’m happy to share that I’ve obtained a new certification: Certificate issued to Travis Nisbett by Connectd. A secure TRUE original document. from Connectd!"}, {"d": "28 Oct", "a": "Katy Murray", "t": "Original", "l": 9, "c": 11, "s": 0, "e": 20, "u": "https://www.linkedin.com/feed/update/urn:li:activity:7521119737913708544", "x": "My ancient Google phone decided its days of service were over this weekend. "}, {"d": "28 Oct", "a": "Oluseyitan Ojedokun (Raising SEIS)", "t": "Original", "l": 14, "c": 2, "s": 1, "e": 17, "u": "https://www.linkedin.com/feed/update/urn:li:activity:7521128155009437697", "x": "One thing I wish I’d done sooner when building Orah Marketing  was surround myself with people who had done it before."}, {"d": "28 Oct", "a": "Soma Pirityi", "t": "Original", "l": 24, "c": 10, "s": 0, "e": 34, "u": "https://www.linkedin.com/feed/update/urn:li:activity:7521120127405457408", "x": "AI has made raising money easier than it's ever been."}, {"d": "28 Oct", "a": "Aditya Chouksey", "t": "Original", "l": 13, "c": 2, "s": 0, "e": 15, "u": "https://www.linkedin.com/feed/update/urn:li:activity:7521165984712556544", "x": "5 rounds of interviews. Weeks of waiting. And then this."}, {"d": "29 Oct", "a": "Kristina Mydlar", "t": "Original", "l": 14, "c": 3, "s": 1, "e": 18, "u": "https://www.linkedin.com/feed/update/urn:li:activity:7521610164890681344", "x": "AI has changed the fundraising game, and many founders haven't caught up yet."}, {"d": "30 Oct", "a": "SeedLegals", "t": "Original", "l": 3, "c": 0, "s": 0, "e": 3, "u": "https://www.linkedin.com/feed/update/urn:li:activity:7521901175818883072", "x": "When you’re the person everyone turns to, who do you turn to?"}, {"d": "30 Oct", "a": "Brian Sahl", "t": "Original", "l": 3, "c": 0, "s": 0, "e": 3, "u": "https://www.linkedin.com/feed/update/urn:li:activity:7521986985461403648", "x": "When you outsource work, what do you still need to own?"}, {"d": "30 Oct", "a": "The Slice Network", "t": "Original", "l": 74, "c": 17, "s": 1, "e": 92, "u": "https://www.linkedin.com/feed/update/urn:li:activity:7521836010880733184", "x": "Less than a week to go......."}], "ment_authors": [["Edward Beavington", 4], ["Ruby Taylor", 4], ["Soma Pirityi", 3], ["Alex Rose", 2], ["Brian Sahl", 2], ["Roei Samuel", 2]]};
+const RED='#f60039',DARK='#5d0027',GREEN='#51e668',TXT='#202020';
+Chart.defaults.font.family="'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif";
+Chart.defaults.color='#666';
+Chart.defaults.plugins.legend.labels.usePointStyle=true;
+const grid={color:'#f0eeec'};
+const fmt=n=>n==null?'—':(+n).toLocaleString();
+
+// Platform
+new Chart(cPlatform,{type:'bar',data:{labels:['Avg likes / reactions','Avg comments','Avg shares / reposts'],datasets:[
+ {label:'LinkedIn',data:D.li_avg,backgroundColor:RED,borderRadius:8},
+ {label:'Instagram',data:D.ig_avg,backgroundColor:DARK,borderRadius:8}]},
+ options:{maintainAspectRatio:false,scales:{y:{beginAtZero:true,grid},x:{grid:{display:false}}},plugins:{legend:{position:'bottom'}}}});
+
+// Format
+new Chart(cFormat,{type:'bar',data:{labels:D.formats.map(f=>`${f.f} (${f.n})`),datasets:[
+ {label:'Avg CTR %',data:D.formats.map(f=>f.ctr),backgroundColor:RED,borderRadius:8},
+ {label:'Avg ER %',data:D.formats.map(f=>f.er),backgroundColor:DARK,borderRadius:8}]},
+ options:{maintainAspectRatio:false,scales:{y:{beginAtZero:true,grid,ticks:{callback:v=>v+'%'}},x:{grid:{display:false}}},
+ plugins:{legend:{position:'bottom'},tooltip:{callbacks:{afterBody:(it)=>'Avg impressions: '+fmt(D.formats[it[0].dataIndex].impr)}}}}});
+
+// Frequency
+new Chart(cFreq,{type:'line',data:{labels:D.day_labels,datasets:[
+ {label:'LinkedIn',data:D.li_day,borderColor:RED,backgroundColor:RED,tension:0,pointRadius:3},
+ {label:'Instagram',data:D.ig_day,borderColor:GREEN,backgroundColor:GREEN,tension:0,pointRadius:3}]},
+ options:{maintainAspectRatio:false,scales:{y:{beginAtZero:true,ticks:{stepSize:1},grid},x:{grid:{display:false},ticks:{maxRotation:0,autoSkip:true,maxTicksLimit:15}}},plugins:{legend:{position:'bottom'}}}});
+
+new Chart(cImpr,{type:'line',data:{labels:D.day_labels,datasets:[{label:'Impressions',data:D.impr_day,borderColor:RED,backgroundColor:'rgba(246,0,57,.08)',fill:true,tension:.3,pointRadius:2}]},
+ options:{maintainAspectRatio:false,scales:{y:{beginAtZero:true,grid},x:{grid:{display:false},ticks:{maxRotation:0,maxTicksLimit:8}}},plugins:{legend:{display:false}}}});
+new Chart(cFol,{type:'bar',data:{labels:D.day_labels,datasets:[{label:'New followers',data:D.fol_day,backgroundColor:DARK,borderRadius:4}]},
+ options:{maintainAspectRatio:false,scales:{y:{beginAtZero:true,grid},x:{grid:{display:false},ticks:{maxRotation:0,maxTicksLimit:8}}},plugins:{legend:{display:false}}}});
+
+// Themes (gradient dark→red by rank)
+(function(){
+ const n=D.themes.length;
+ const lerp=(a,b,t)=>Math.round(a+(b-a)*t);
+ const cols=D.themes.map((_,i)=>{const t=n>1?i/(n-1):0;return`rgb(${lerp(0x5d,0xf6,t)},${lerp(0x00,0x00,t)},${lerp(0x27,0x39,t)})`;});
+ new Chart(cTheme,{type:'bar',data:{labels:D.themes.map(t=>`${t[0]} (${t[2]})`),datasets:[{data:D.themes.map(t=>t[1]),backgroundColor:cols,borderRadius:8}]},
+  options:{indexAxis:'y',maintainAspectRatio:false,scales:{x:{beginAtZero:true,grid},y:{grid:{display:false}}},plugins:{legend:{display:false}}}});
+})();
+
+// Comparison cards
+function card(lbl,c,p,f,suffix){const d=p?((c-p)/p*100):null;const cls=d==null||Math.abs(d)<1?'neu':(d>0?'up':'down');
+ const ar=cls==='up'?'↑':cls==='down'?'↓':'→';
+ return`<div class="comp-card"><div class="bar ${cls}"></div><div class="lbl">${lbl}</div><div class="cur">${f(c)}${suffix||''}</div><div class="prev">was ${f(p)}${suffix||''}</div>${d==null?'':`<span class="cbadge ${cls}">${ar} ${Math.abs(d).toFixed(1)}%</span>`}</div>`;}
+function setComp(m){bMom.classList.toggle('active',m==='mom');bYoy.classList.toggle('active',m==='yoy');
+ const p=(m==='mom'?D.prev:D.yoy)||{},c=D.now;
+ compCards.innerHTML=[card('LI organic impressions',c.organic_impressions,p.organic_impressions,fmt),card('LI new followers',c.new_followers,p.new_followers,fmt),
+  card('LI posts',c.posts,p.posts,fmt),card('LI avg engagement rate',c.avg_er,p.avg_er,v=>(+v).toFixed(2),'%'),card('LI clicks',c.total_clicks,p.total_clicks,fmt),
+  card('LI likes',c.total_likes,p.total_likes,fmt),card('LI comments',c.total_comments,p.total_comments,fmt),card('LI reposts',c.total_shares,p.total_shares,fmt),
+  card('IG posts',c.ig_posts,p.ig_posts,fmt),card('Impressions per post',Math.round(c.organic_impressions/c.posts),Math.round(p.organic_impressions/p.posts),fmt)].join('');}
+setComp('mom');
+
+// Posts table
+(function(){
+ const tb=document.querySelector('#postTable tbody');
+ const top=[...D.posts].sort((a,b)=>b.er-a.er).slice(0,3).map(p=>p.url);
+ let rows=[...D.posts],key='date',asc=true;
+ const order=D.posts.map(p=>p.url);
+ function render(){tb.innerHTML=rows.map(p=>`<tr class="${top.includes(p.url)?'top-post':''}"><td>${p.date}</td><td><a href="${p.url}" target="_blank" rel="noopener">${p.title.replace(/</g,'&lt;')}</a></td><td><span class="pill">${p.fmt}</span></td><td>${p.theme}</td><td>${p.by}</td><td>${fmt(p.impr)}</td><td>${fmt(p.clicks)}</td><td>${p.ctr.toFixed(1)}%</td><td>${p.er.toFixed(1)}%</td><td>${p.react}</td><td>${p.com}</td><td>${p.rep}</td></tr>`).join('');}
+ document.querySelectorAll('#postTable th').forEach(th=>th.onclick=()=>{const k=th.dataset.k;asc=key===k?!asc:(k==='date'||k==='title');key=k;
+  rows.sort((a,b)=>{let x=a[k],y=b[k];if(k==='date'){x=order.indexOf(a.url);y=order.indexOf(b.url);}return(x>y?1:x<y?-1:0)*(asc?1:-1);});render();});
+ render();
+ if(!D.ceo.length){ceoList.parentElement.style.display='none';}
+ ceoList.innerHTML=D.ceo.map(c=>`<a href="${c.url}" target="_blank" rel="noopener" style="color:var(--dark);">${c.date} — ${c.title.replace(/</g,'&lt;').slice(0,70)}…</a> (${c.react} reactions, ${c.com} comments)`).join(' · ');
+})();
+
+// Mentions
+(function(){
+ const M=D.mentions;
+ new Chart(cMent,{type:'bar',data:{labels:D.day_labels,datasets:[{data:D.ment_day,backgroundColor:GREEN,borderRadius:4}]},
+  options:{maintainAspectRatio:false,scales:{y:{beginAtZero:true,ticks:{precision:0,color:'rgba(255,255,255,.5)'},grid:{color:'rgba(255,255,255,.08)'}},x:{grid:{display:false},ticks:{color:'rgba(255,255,255,.5)',maxRotation:0,maxTicksLimit:8}}},plugins:{legend:{display:false}}}});
+ mAuthors.innerHTML=D.ment_authors.map(a=>`<span style="background:rgba(255,255,255,.08);color:#fff;border-radius:999px;padding:6px 12px;font-size:12px;">${a[0]} <strong style="color:var(--green);">${a[1]}</strong></span>`).join('')||'<span style="color:rgba(255,255,255,.5);font-size:12px;">No mentions captured.</span>';
+ const avg=M.length?M.reduce((s,m)=>s+m.e,0)/M.length:0;
+ const top=[...M].sort((a,b)=>b.e-a.e).slice(0,8);
+ mCards.innerHTML=`<p style="font-size:12px;color:rgba(255,255,255,.55);margin-bottom:12px;">Green border = above the month's average engagement per mention (${avg.toFixed(0)}).</p>`+
+  top.map(m=>`<div class="mention-card ${m.e>avg?'above-avg':''}"><div class="m-author">${m.a}</div><div class="m-date">${m.d} · ${m.t}</div><div class="m-text">${m.x.replace(/</g,'&lt;')}</div><div class="m-metrics"><span><strong>${m.l}</strong> reactions</span><span><strong>${m.c}</strong> comments</span><span><strong>${m.s}</strong> reposts</span><a href="${m.u}" target="_blank" rel="noopener">View post →</a></div></div>`).join('');
+})();
+
+// Demographics
+function demo(id,rows){document.getElementById(id).innerHTML=rows.map(r=>`<li><span>${r[0].replace(/, United Kingdom, United Kingdom/,', UK')}</span><span>${fmt(r[1])}</span></li>`).join('');}
+demo('demoFunc',D.demo.func);demo('demoSen',D.demo.sen);demo('demoInd',D.demo.ind);
+</script>
+</body>
+</html>
